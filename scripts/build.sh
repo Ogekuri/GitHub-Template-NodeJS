@@ -1,6 +1,6 @@
 #!/bin/bash
 # -*- coding: utf-8 -*-
-# VERSION: 0.0.10
+# VERSION: 0.1.0
 # AUTHORS: Ogekuri
 
 #/**
