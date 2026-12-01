@@ -5,9 +5,10 @@
  * @details Keeps the skeleton schema imports (`require("./core")`)
  *          resolvable (CTN-004, CTN-005) while delegating the CLI
  *          dispatch to the distributed application core under
- *          `src/githubtemplatenodejs/`, so local launcher execution
- *          (PRJ-002, CTN-013) runs the full CLI instead of a
- *          placeholder. Complexity: O(1) re-export.
- * @satisfies PRJ-002 CTN-004 CTN-005 CTN-013
+ *          `src/githubtemplatenodejs/`, the default internal long-name
+ *          program identity (CTN-015); the launcher
+ *          `scripts/githubtemplatenodejs.sh` delegates directly to the
+ *          long-name entry (CTN-013). Complexity: O(1) re-export.
+ * @satisfies CTN-004 CTN-005 CTN-015
  */
 module.exports = require("../githubtemplatenodejs/core");

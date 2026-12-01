@@ -7,9 +7,9 @@ paths only; no line numbers. Process IDs are stable.
 
 | ID | Type | Parent process | Role | Entrypoint symbol(s) | Defining file(s) |
 | --- | --- | --- | --- | --- | --- |
-| `PROC:launcher` | process | none (user shell) | Local-run wrapper resolving the project root, validating `node`, and delegating to the skeleton CLI entry | `scripts/templatenodejs.sh` (bash top-level execution) | `scripts/templatenodejs.sh` |
+| `PROC:launcher` | process | none (user shell) | Local-run wrapper resolving the project root, validating `node`, and delegating to the long-name CLI entry | `scripts/githubtemplatenodejs.sh` (bash top-level execution) | `scripts/githubtemplatenodejs.sh` |
 | `PROC:main` | process | `PROC:launcher` (via `exec` replacement) or user interpreter (`node`, `npm install -g` bin, `npx`) | CLI application process: gated version check plus management-command and configuration-CLI dispatch | `src/githubtemplatenodejs/main.js` (npm `bin` entries `githubtemplatenodejs`
-  and `templatenodejs`); `src/templatenodejs/main.js` (launcher delegation) | `src/githubtemplatenodejs/main.js`, `src/githubtemplatenodejs/index.js`, `src/templatenodejs/main.js`, `src/templatenodejs/core.js`, `src/githubtemplatenodejs/core.js`, `src/githubtemplatenodejs/config.js`, `src/githubtemplatenodejs/config_render.js`, `src/githubtemplatenodejs/management.js`, `src/githubtemplatenodejs/version_check.js`, `src/githubtemplatenodejs/colors.js` |
+  and `templatenodejs`; launcher delegation); `src/githubtemplatenodejs/core.js`, `src/githubtemplatenodejs/config.js`, `src/githubtemplatenodejs/config_render.js`, `src/githubtemplatenodejs/management.js`, `src/githubtemplatenodejs/version_check.js`, `src/githubtemplatenodejs/colors.js` |
 | `PROC:npm-tool-manage` | process | `PROC:main` | Transient child process executing the npm global install/uninstall argv variants (`--upgrade` npm/develop/forced variants and `--uninstall`; Linux only) | npm CLI argv from `UPGRADE_COMMAND` / `UPGRADE_FORCE_COMMAND` / `UPGRADE_DEVELOP_COMMAND` / `UPGRADE_DEVELOP_FORCE_COMMAND` / `UNINSTALL_COMMAND` | `src/githubtemplatenodejs/management.js` |
 | `PROC:build-tooling` | process | none (user shell) | Release-packaging wrapper validating the toolchain, restoring the clean startup state via `scripts/clean.sh`, pruning stale `dist/` tarballs, and delegating the package build | `scripts/build.sh` (bash top-level execution) | `scripts/build.sh` |
 | `PROC:clean-tooling` | process | `PROC:build-tooling` (delegated) or user shell | Repository cleanup wrapper removing execution-generated dependency trees, coverage outputs, build intermediates, and coverage data files while preserving `dist/` | `scripts/clean.sh` (bash top-level execution) | `scripts/clean.sh` |
@@ -29,15 +29,15 @@ no explicit threads detected.
 
 ### PROC:launcher
 
-- Entrypoint(s): bash interpreter executing `scripts/templatenodejs.sh`
+- Entrypoint(s): bash interpreter executing `scripts/githubtemplatenodejs.sh`
   top-level statements.
 - Lifecycle/trigger: starts on user invocation of
-  `scripts/templatenodejs.sh`; resolves the absolute script path, derives
+  `scripts/githubtemplatenodejs.sh`; resolves the absolute script path, derives
   the base and project root directories, rejects execution when the base
   directory differs from the git root, validates `node` availability
   (non-zero exit with a diagnostic when missing), then enters the project
   root and replaces itself with the Node.js runtime via `exec` running the
-  skeleton CLI entry `src/templatenodejs/main.js` (or exits non-zero on
+  long-name CLI entry `src/githubtemplatenodejs/main.js` (or exits non-zero on
   root-resolution or tool failure).
 - Internal Call-Trace Tree: no internal functions under `src/` (linear
   top-level shell script; no function definitions).
@@ -50,9 +50,9 @@ no explicit threads detected.
 - Entrypoint(s): npm `bin` executables `githubtemplatenodejs` and
   `templatenodejs` both loading `src/githubtemplatenodejs/main.js`
   (top-level dispatcher invocation with `process.exit` propagation);
-  launcher delegation loading
-  `src/templatenodejs/main.js`, which bridges through
-  `src/templatenodejs/core.js` to the same dispatcher; package-root
+  launcher delegation from `scripts/githubtemplatenodejs.sh` loading the
+  same long-name entry `src/githubtemplatenodejs/main.js` directly
+  (CTN-013, CTN-015); package-root
   export `src/githubtemplatenodejs/index.js` exposing `main`.
 - Lifecycle/trigger: starts on CLI invocation; reads the installed version
   from `package.json`; runs the gated online version check before dispatch
@@ -393,7 +393,7 @@ no explicit threads detected.
 
 | # | Direction | Mechanism | Endpoint/Channel | Payload/Data shape | Declaration file path(s) |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `PROC:launcher` -> `PROC:main` | `exec` process replacement (skeleton entry) | OS process image; argv passthrough | CLI arguments (`$@`) forwarded unchanged | `scripts/templatenodejs.sh` -> `src/templatenodejs/main.js`, `src/templatenodejs/core.js`, `src/githubtemplatenodejs/core.js` |
+| 1 | `PROC:launcher` -> `PROC:main` | `exec` process replacement (long-name entry) | OS process image; argv passthrough | CLI arguments (`$@`) forwarded unchanged | `scripts/githubtemplatenodejs.sh` -> `src/githubtemplatenodejs/main.js` |
 | 2 | `PROC:main` -> `PROC:npm-tool-manage` | `child_process.spawnSync` child process, stdio inherited | OS process (npm CLI) | Exact argv arrays: `UPGRADE_COMMAND`, `UPGRADE_FORCE_COMMAND`, `UPGRADE_DEVELOP_COMMAND`, `UPGRADE_DEVELOP_FORCE_COMMAND`, `UNINSTALL_COMMAND`; exit status returned | `src/githubtemplatenodejs/management.js` (`runCommand`, `cmdUpgrade`, `cmdUninstall`) |
 | 3 | `PROC:main` -> npm registry | HTTPS GET (`node:https`), 2-second timeout | `https://registry.npmjs.org/githubtemplatenodejs/latest` | JSON payload `{"name": ..., "version": "x.y.z", ...}` request: the version manifest of the latest published release with the latest version at the top-level `version` field; version string extracted | `src/githubtemplatenodejs/version_check.js` (`fetchJson`, `fetchLatestNpmVersion`, `NPM_JSON_ENDPOINT`) |
 | 4 | `PROC:main` -> GitHub API | HTTPS GET (`node:https`) with `Accept: application/vnd.github+json` and the GitHub-mandatory `User-Agent` header, 2-second timeout | `https://api.github.com/repos/Ogekuri/GitHub-Template-NodeJS/releases/latest` | JSON payload `{"tag_name": "vx.y.z"}` request; `v`-stripped version extracted | `src/githubtemplatenodejs/version_check.js` (`fetchJson`, `fetchLatestGithubVersion`, `GITHUB_RELEASES_ENDPOINT`) |
@@ -403,6 +403,5 @@ no explicit threads detected.
 | 8 | `PROC:build-tooling` -> `PROC:clean-tooling` | `bash` child invocation | OS process (bash) | Cleanup argv `bash <scripts-dir>/clean.sh`; exit status enforced | `scripts/build.sh` |
 | 9 | `PROC:build-tooling` -> `PROC:npm-pack-build` | `npm pack` child invocation | OS process (npm CLI) | Argv `npm pack --pack-destination <DIST_DIR>`; tarball written to `dist/` | `scripts/build.sh` |
 | 10 | `PROC:release-check` -> `PROC:npm-check-runtime` | `node --check`, `npm test`, `npm pack`, and validator `bash` child invocations, fail-fast guarded | OS processes (node/npm/bash) | Phase argv; child exit statuses gate the next phase | `scripts/pre-release-check.sh` (`run_check`, `run_javascript_syntax_checks`, phase invocations) |
-| 11 | `PROC:main` -> skeleton bridge | CommonJS module resolution at delegation startup | In-process `require` edge | Dispatcher export `{ VERSION, main }` | `src/templatenodejs/main.js`, `src/templatenodejs/core.js` -> `src/githubtemplatenodejs/core.js` |
-| 12 | `PROC:main` internal renderer -> schema API | CommonJS `require` of the config module (public `section()` API, DES-058) | In-process module boundary | `SectionSpec`/`ParamSpec` frozen descriptors | `src/githubtemplatenodejs/config_render.js` -> `src/githubtemplatenodejs/config.js` |
-| 13 | `PROC:main` internal check -> color registry | CommonJS `require` of the colors module | In-process module boundary | `notificationColors()` ANSI SGR prefixes parsed from the embedded JSON | `src/githubtemplatenodejs/version_check.js`, `src/githubtemplatenodejs/config_render.js` -> `src/githubtemplatenodejs/colors.js` |
+| 11 | `PROC:main` internal renderer -> schema API | CommonJS `require` of the config module (public `section()` API, DES-058) | In-process module boundary | `SectionSpec`/`ParamSpec` frozen descriptors | `src/githubtemplatenodejs/config_render.js` -> `src/githubtemplatenodejs/config.js` |
+| 12 | `PROC:main` internal check -> color registry | CommonJS `require` of the colors module | In-process module boundary | `notificationColors()` ANSI SGR prefixes parsed from the embedded JSON | `src/githubtemplatenodejs/version_check.js`, `src/githubtemplatenodejs/config_render.js` -> `src/githubtemplatenodejs/colors.js` |

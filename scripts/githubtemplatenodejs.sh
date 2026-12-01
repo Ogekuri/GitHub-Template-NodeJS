@@ -4,19 +4,20 @@
 # AUTHORS: Ogekuri
 
 #/**
-# * @file templatenodejs.sh
+# * @file githubtemplatenodejs.sh
 # * @brief Local-run launcher for the githubtemplatenodejs CLI.
 # * @details Validates the `node` runtime availability before delegation
 # *          (CTN-012), resolves the canonical project root from the git
 # *          repository, and delegates CLI execution to
-# *          `node src/templatenodejs/main.js` forwarding all user
-# *          arguments unchanged (CTN-013). The tracked `package-lock.json`
+# *          `node src/githubtemplatenodejs/main.js` forwarding all user
+# *          arguments unchanged (CTN-013, CTN-015). The tracked
+# *          `package-lock.json`
 # *          is never modified because no npm command is executed.
 # * @pre The script executes inside the git repository (any working directory).
 # * @post On success the CLI exit status propagates; on failure the exit
 # *       status is non-zero with a diagnostic naming the missing tool or
 # *       the root-resolution failure.
-# * @satisfies PRJ-002 CTN-012 CTN-013
+# * @satisfies PRJ-002 CTN-012 CTN-013 CTN-015
 # */
 
 #/**
@@ -93,10 +94,11 @@ fi
 ###############################################################################
 ## @brief Delegate CLI execution to the Node.js runtime.
 ## @details Changes the working directory to the resolved project root and
-##          executes `node src/templatenodejs/main.js`, forwarding all
-##          user CLI arguments unchanged. No npm command runs here, so the
+##          executes the long-name CLI entry
+##          `node src/githubtemplatenodejs/main.js`, forwarding all user
+##          CLI arguments unchanged. No npm command runs here, so the
 ##          tracked `package-lock.json` is never rewritten.
-## @satisfies PRJ-002 CTN-013
+## @satisfies PRJ-002 CTN-013 CTN-015
 ###############################################################################
 cd "${PROJECT_ROOT}" || exit 1
-exec "${NODE_TOOL}" src/templatenodejs/main.js "$@"
+exec "${NODE_TOOL}" src/githubtemplatenodejs/main.js "$@"

@@ -283,8 +283,10 @@ test("rename me complete rename removes all source strings", () => {
      *          on failure, self-removal of the copied script (DES-069),
      *          the TST-034 residual-free contract over names and text
      *          contents, and the positive instantiation of the new
-     *          identity across the renamed launcher, package, and
-     *          skeleton directories (DES-066); expected_exception = none.
+     *          identity across the long-name launcher
+     *          `scripts/<program>.sh` (CTN-013, CTN-015), the package,
+     *          and the skeleton directories (DES-066);
+     *          expected_exception = none.
      * @note Isolation: the copy lives under `temp/` (git-ignored); the
      *       tracked tree is never mutated.
      */
@@ -311,7 +313,7 @@ test("rename me complete rename removes all source strings", () => {
             true,
         );
         assert.strictEqual(
-            fs.existsSync(path.join(copyRoot, "scripts", RENAMED_SHORTNAME + ".sh")),
+            fs.existsSync(path.join(copyRoot, "scripts", RENAMED_PROGRAM + ".sh")),
             true,
         );
         assert.strictEqual(

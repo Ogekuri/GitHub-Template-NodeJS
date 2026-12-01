@@ -969,16 +969,19 @@ consumed by `core.main`; `main` is the CLI dispatcher.
 
 ---
 
-# main.js | JavaScript | 22L | 0 symbols | 0 imports | 1 comments
+# main.js | JavaScript | 25L | 0 symbols | 0 imports | 1 comments
 > Path: `src/githubtemplatenodejs/main.js`
 - @brief Execute githubtemplatenodejs CLI as the npm `bin` entry point.
-- @details Invoked by the `githubtemplatenodejs` executable created by
-`npm install -g` and `npx` (PRJ-001, DES-003); imports the
-canonical `main` dispatcher and forwards the resolved exit
-status to the process boundary. An unexpected dispatcher
-rejection terminates with status 1 and the diagnostic on
-stderr.
-- @satisfies PRJ-001 DES-003 DES-004
+- @details Invoked by the `githubtemplatenodejs` and `templatenodejs`
+executables created by `npm install -g` and `npx` (PRJ-001,
+DES-003, CTN-015) and by local launcher delegation through
+`node src/githubtemplatenodejs/main.js` from
+`scripts/githubtemplatenodejs.sh` (PRJ-002, CTN-013);
+imports the canonical `main` dispatcher and forwards the
+resolved exit status to the process boundary. An unexpected
+dispatcher rejection terminates with status 1 and the
+diagnostic on stderr.
+- @satisfies PRJ-001 PRJ-002 DES-003 DES-004 CTN-013 CTN-015
 
 
 ---
@@ -1506,30 +1509,34 @@ REQ-045 REQ-046
 
 ---
 
-# core.js | JavaScript | 13L | 0 symbols | 0 imports | 1 comments
+# core.js | JavaScript | 14L | 0 symbols | 0 imports | 1 comments
 > Path: `src/templatenodejs/core.js`
 - @brief Skeleton-schema core bridge of the renamed skeleton copy.
 - @details Keeps the skeleton schema imports (`require("./core")`)
 resolvable (CTN-004, CTN-005) while delegating the CLI
 dispatch to the distributed application core under
-`src/githubtemplatenodejs/`, so local launcher execution
-(PRJ-002, CTN-013) runs the full CLI instead of a
-placeholder. Complexity: O(1) re-export.
-- @satisfies PRJ-002 CTN-004 CTN-005 CTN-013
+`src/githubtemplatenodejs/`, the default internal long-name
+program identity (CTN-015); the launcher
+`scripts/githubtemplatenodejs.sh` delegates directly to the
+long-name entry (CTN-013). Complexity: O(1) re-export.
+- @satisfies CTN-004 CTN-005 CTN-015
 
 
 ---
 
-# main.js | JavaScript | 23L | 0 symbols | 0 imports | 1 comments
+# main.js | JavaScript | 26L | 0 symbols | 0 imports | 1 comments
 > Path: `src/templatenodejs/main.js`
 - @brief Execute the renamed skeleton CLI entry when invoked with
 `node src/templatenodejs/main.js`.
-- @details Launcher entry of the renamed skeleton copy (CTN-004,
-CTN-013): `scripts/templatenodejs.sh` delegates local
-execution through this file (PRJ-002), which forwards to the
-skeleton `core` module and propagates the dispatcher exit
-status to the process boundary. An unexpected dispatcher
-rejection terminates with status 1 and the diagnostic on
-stderr.
-- @satisfies PRJ-002 CTN-004 CTN-013
+- @details Skeleton-schema entry of the renamed skeleton copy (CTN-004):
+forwards to the skeleton `core` module, which delegates to
+the distributed application dispatcher under
+`src/githubtemplatenodejs/`, and propagates the dispatcher
+exit status to the process boundary. The launcher
+`scripts/githubtemplatenodejs.sh` no longer delegates through
+this file: it execs the long-name entry
+`src/githubtemplatenodejs/main.js` directly (CTN-013,
+CTN-015). An unexpected dispatcher rejection terminates with
+status 1 and the diagnostic on stderr.
+- @satisfies CTN-004
 

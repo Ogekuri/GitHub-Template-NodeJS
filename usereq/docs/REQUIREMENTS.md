@@ -20,7 +20,7 @@ Project `githubtemplatenodejs`: a Node.js CLI application published on npm (`htt
 
 Interface: text-only CLI in English; no GUI functionality is requested. Functional areas: management commands (`--help`, `--ver`, `--version`, `--upgrade`, `--uninstall`, with the `--develop` (alias `--dev`) source modifier of `--upgrade`) independent from core logic; automatic online new-version check against the npm registry throttled by an idle-time JSON cache; `--ver` dual-source report covering npm and GitHub; colored console notifications. Configurability: version-check parameters (endpoint, timeout, and idle-delays) remain hardcoded constants and stay unexposed (CTN-008); the automatic online check itself is switchable through the schema parameter `version_check:disable-version-check` (REQ-042..REQ-045); the cache location derives from the `$HOME` environment variable; notification colors are hardcoded in the embedded internal color JSON of the dedicated module `colors.js` (REQ-040); a JSON configuration CLI (`--get`, `--set`, `--unset`, `--print`, `--info`, `--print-raw`) persists schema state at `$HOME/.config/githubtemplatenodejs/config.json`, holding only parameter values that differ from their schema defaults (REQ-049..REQ-053). No application project-local configuration layer exists. Performance constraints: HTTPS timeout of 2 seconds; cache gating avoids redundant network calls.
 
-Component model: the CLI entry `src/githubtemplatenodejs/main.js` dispatches to management commands and core logic; a dedicated version-check component performs the HTTPS queries (npm registry JSON API for the gated check and the report, GitHub releases API for the report), cache persistence, and notification rendering before argument parsing; `scripts/templatenodejs.sh` wraps local execution. Repository tooling: `scripts/build.sh` packages the release into `dist/`, `scripts/clean.sh` removes every repository-internal execution-generated artifact so consecutive builds start from the identical state, and `scripts/pre-release-check.sh` verifies release readiness; `scripts/rename-me.sh` performs the one-shot template instantiation rename. The tracked `.galias.conf` file configures the external galias CLI for this repository; its `ver_rules` drive the version-consistency command `g ver` over the tracked version-bearing files.
+Component model: the CLI entry `src/githubtemplatenodejs/main.js` dispatches to management commands and core logic; a dedicated version-check component performs the HTTPS queries (npm registry JSON API for the gated check and the report, GitHub releases API for the report), cache persistence, and notification rendering before argument parsing; `scripts/githubtemplatenodejs.sh` wraps local execution. Repository tooling: `scripts/build.sh` packages the release into `dist/`, `scripts/clean.sh` removes every repository-internal execution-generated artifact so consecutive builds start from the identical state, and `scripts/pre-release-check.sh` verifies release readiness; `scripts/rename-me.sh` performs the one-shot template instantiation rename. The tracked `.galias.conf` file configures the external galias CLI for this repository; its `ver_rules` drive the version-consistency command `g ver` over the tracked version-bearing files.
 
 Keyword substitution mapping (skeleton initialization):
 
@@ -67,7 +67,7 @@ Assumptions (non-normative; reversible interpretations of unspecified details):
 
 ### 2.1 Project Functions
 - **PRJ-001**: MUST provide the Node.js CLI application `githubtemplatenodejs`, published on npm, installable globally via `npm install -g` and executable on-the-fly via `npx`.
-- **PRJ-002**: MUST support local execution of the CLI through the launcher script `scripts/templatenodejs.sh`.
+- **PRJ-002**: MUST support local execution of the CLI through the launcher script `scripts/githubtemplatenodejs.sh`.
 - **PRJ-003**: MUST provide text-based management commands `--help`, `--ver`, `--version`, `--upgrade`, and `--uninstall`, implemented independently from the core application logic.
 - **PRJ-004**: MUST provide an automatic online new-version check that runs before CLI argument parsing and is throttled by an idle-time cache.
 - **PRJ-005**: MUST provide a text-only CLI interface in English; no GUI functionality is required.
@@ -80,7 +80,7 @@ Assumptions (non-normative; reversible interpretations of unspecified details):
 ### 2.2 Project Constraints
 - **CTN-001**: MUST initialize the repository by extracting `../skell.tgz` into the working directory, overwriting existing files and preserving empty directories.
 - **CTN-002**: MUST replace all seven keywords mapped in Section 1.2 with their resolved values in: `README.md`, `package.json`, `package-lock.json`, `src/skell/core.js`, `scripts/skell.sh`, `src/skell/main.js`.
-- **CTN-003**: MUST rename `scripts/skell.sh` to `scripts/templatenodejs.sh` after keyword substitution.
+- **CTN-003**: MUST rename `scripts/skell.sh` to `scripts/githubtemplatenodejs.sh` after keyword substitution.
 - **CTN-004**: MUST rename the `src/skell` directory to `src/templatenodejs` after keyword substitution.
 - **CTN-005**: MUST generate application source files under `src/githubtemplatenodejs` following the pre-imposed skeleton schema.
 - **CTN-006**: MUST hardcode the version-check HTTPS timeout to 2 seconds.
@@ -89,9 +89,10 @@ Assumptions (non-normative; reversible interpretations of unspecified details):
 - **CTN-009**: MUST execute `--upgrade` and `--uninstall` side effects only on Linux, delegating to the installed `npm` command-line tool.
 - **CTN-010**: MUST NOT set `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24` or `ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION` in `.github/workflows/release-npm.yml`.
 - **CTN-011**: MUST NOT execute destructive git commands (`git clean -fdx`, `git reset --hard`) inside `scripts/build.sh`, `scripts/clean.sh`, or `scripts/pre-release-check.sh`.
-- **CTN-012**: MUST validate `node` availability in `scripts/templatenodejs.sh` before delegation and terminate non-zero with a diagnostic naming `node` when missing.
-- **CTN-013**: MUST delegate from `scripts/templatenodejs.sh` through `node src/templatenodejs/main.js`, never modifying the tracked `package-lock.json`.
+- **CTN-012**: MUST validate `node` availability in `scripts/githubtemplatenodejs.sh` before delegation and terminate non-zero with a diagnostic naming `node` when missing.
+- **CTN-013**: MUST delegate from `scripts/githubtemplatenodejs.sh` through `node src/githubtemplatenodejs/main.js`, never modifying the tracked `package-lock.json`.
 - **CTN-014**: MUST re-verify `scripts/rename-me.sh` at every source change, updating its substitution coverage when sources add or remove template-string occurrences, and MUST re-execute its test.
+- **CTN-015**: MUST default every internal program-name usage to the long name `githubtemplatenodejs`, reserving the short name `templatenodejs` for the secondary `bin` distribution entry (DES-003).
 
 ## 3. Requirements
 
@@ -119,7 +120,7 @@ Assumptions (non-normative; reversible interpretations of unspecified details):
 │   ├── clean.sh
 │   ├── pre-release-check.sh
 │   ├── rename-me.sh
-│   └── templatenodejs.sh
+│   └── githubtemplatenodejs.sh
 ├── src/
 │   ├── githubtemplatenodejs/
 │   │   ├── index.js
@@ -325,7 +326,7 @@ Options:
 - **TST-026**: MUST verify REQ-045 by asserting `--ver` fetches the npm registry and GitHub and refreshes the cache even when `disable-version-check` is `yes`.
 - **TST-027**: MUST verify REQ-046 with an unwritable cache directory in an isolated `$HOME`: the CLI still dispatches, exits 0, and prints no traceback.
 - **TST-028**: MUST verify REQ-047 with a mocked npm version carrying a non-integer suffix (e.g. `9.9.9rc1`): no error note prints and comparison uses leading integers.
-- **TST-029**: MUST verify CTN-012 and CTN-013 against `scripts/templatenodejs.sh`: a `node`-less PATH exits non-zero with a diagnostic and the delegation argv invokes `src/templatenodejs/main.js`.
+- **TST-029**: MUST verify CTN-012 and CTN-013 against `scripts/githubtemplatenodejs.sh`: a `node`-less PATH exits non-zero with a diagnostic and the delegation argv invokes `src/githubtemplatenodejs/main.js`.
 - **TST-030**: MUST verify DES-057 by parsing `package.json`: `engines.node` declares a semver range pinning the minimum Node.js runtime.
 - **TST-031**: MUST verify DES-003 by parsing `package.json`: `bin` declares exactly the `githubtemplatenodejs` and `templatenodejs` entries, both resolving to `src/githubtemplatenodejs/main.js`.
 - **TST-032**: MUST verify DES-059 and DES-060 by parsing `README.md`: upgrade rows match the mandated argv and no schema-empty or configurable-color claims remain.

@@ -132,10 +132,10 @@ githubtemplatenodejs --upgrade --dev --force
 ## Run locally from the repository
 
 ```bash
-./scripts/templatenodejs.sh --help
+./scripts/githubtemplatenodejs.sh --help
 ```
 
-The launcher resolves the repository root and delegates to `node src/templatenodejs/main.js`.
+The launcher resolves the repository root and delegates to `node src/githubtemplatenodejs/main.js`.
 
 ## Command reference
 
@@ -261,7 +261,7 @@ On every invocation the tool runs an online new-version check **before** argumen
 
 | Script | Purpose |
 | --- | --- |
-| `scripts/templatenodejs.sh` | Local-run launcher delegating to `node src/templatenodejs/main.js`. |
+| `scripts/githubtemplatenodejs.sh` | Local-run launcher delegating to `node src/githubtemplatenodejs/main.js`. |
 | `scripts/build.sh` | Release packager: cleans the generated state, removes stale `dist/*.tgz`, builds `npm pack --pack-destination dist/`, and verifies the produced package tarball. |
 | `scripts/clean.sh` | Removes every repository-internal execution-generated artifact and restores the canonical startup state. |
 | `scripts/pre-release-check.sh` | Fail-fast release verification (syntax, node --check, npm test, out-of-tree build, artifact validation) with baseline-guarded cleanup. |

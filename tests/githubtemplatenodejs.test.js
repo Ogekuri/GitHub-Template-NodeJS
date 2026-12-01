@@ -42,7 +42,7 @@
  *          - Release-tooling sandbox contracts (TST-016..TST-018,
  *            TST-022, TST-029): `scripts/build.sh`,
  *            `scripts/pre-release-check.sh`, `scripts/clean.sh`, and
- *            `scripts/templatenodejs.sh` execute inside disposable git
+ *            `scripts/githubtemplatenodejs.sh` execute inside disposable git
  *            sandboxes under the OS temp directory; the real repository
  *            is never mutated.
  *          - Execution plan (dev signal): `npm test` from the project
@@ -1957,7 +1957,7 @@ const PROJECT_ROOT = path.join(__dirname, "..");
 /**
  * @brief Launcher script contract target (TST-029).
  */
-const LAUNCHER_SCRIPT_PATH = path.join(PROJECT_ROOT, "scripts", "templatenodejs.sh");
+const LAUNCHER_SCRIPT_PATH = path.join(PROJECT_ROOT, "scripts", "githubtemplatenodejs.sh");
 
 /**
  * @brief Release tooling scripts exercised by the sandbox contracts.
@@ -2408,7 +2408,7 @@ test("launcher missing node exits nonzero with diagnostic", () => {
     const sandboxRoot = fs.mkdtempSync(path.join(os.tmpdir(), "gtcjs-launcher-"));
     try {
         const repo = makeSandboxRepo(sandboxRoot, "launcher sandbox");
-        const launcher = path.join(repo, "scripts", "templatenodejs.sh");
+        const launcher = path.join(repo, "scripts", "githubtemplatenodejs.sh");
         fs.copyFileSync(LAUNCHER_SCRIPT_PATH, launcher);
         fs.chmodSync(launcher, 0o755);
         const binDir = restrictedLauncherPath(sandboxRoot, false);
@@ -2431,19 +2431,19 @@ test("launcher missing node exits nonzero with diagnostic", () => {
     }
 });
 
-test("launcher delegation argv invokes skeleton entry", () => {
+test("launcher delegation argv invokes long-name application entry", () => {
     /**
-     * @brief TST-029 (CTN-013): delegation argv invokes
-     *        `src/templatenodejs/main.js` without npm side effects.
+     * @brief TST-029 (CTN-013, CTN-015): delegation argv invokes
+     *        `src/githubtemplatenodejs/main.js` without npm side effects.
      * @details expected_output = with a `node` shim printing its argv, the
-     *          sandboxed launcher prints exactly the skeleton entry path
+     *          sandboxed launcher prints exactly the long-name CLI entry path
      *          followed by the forwarded arguments; expected_exception =
      *          none.
      */
     const sandboxRoot = fs.mkdtempSync(path.join(os.tmpdir(), "gtcjs-launcher2-"));
     try {
         const repo = makeSandboxRepo(sandboxRoot, "launcher argv sandbox");
-        const launcher = path.join(repo, "scripts", "templatenodejs.sh");
+        const launcher = path.join(repo, "scripts", "githubtemplatenodejs.sh");
         fs.copyFileSync(LAUNCHER_SCRIPT_PATH, launcher);
         fs.chmodSync(launcher, 0o755);
         const binDir = restrictedLauncherPath(sandboxRoot, true);
@@ -2453,11 +2453,11 @@ test("launcher delegation argv invokes skeleton entry", () => {
             env: { "PATH": binDir, "HOME": repo },
         });
         const lines = stdout.split("\n");
-        assert.strictEqual(lines[0], "src/templatenodejs/main.js");
+        assert.strictEqual(lines[0], "src/githubtemplatenodejs/main.js");
         assert.strictEqual(lines[1], "--help");
         const launcherText = fs.readFileSync(LAUNCHER_SCRIPT_PATH, "utf8");
         assert.ok(launcherText.includes("command -v node"), launcherText);
-        assert.ok(launcherText.includes("src/templatenodejs/main.js"), launcherText);
+        assert.ok(launcherText.includes("src/githubtemplatenodejs/main.js"), launcherText);
         assert.ok(!/npm (install|uninstall|pack|ci)/.test(launcherText), launcherText);
     } finally {
         fs.rmSync(sandboxRoot, { recursive: true, force: true });
