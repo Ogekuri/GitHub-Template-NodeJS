@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.1](https://github.com/Ogekuri/GitHub-Template-NodeJS/compare/v0.1.0..v0.1.1) - 2026-12-01
+### 🚜  Changes
+- BREAKING CHANGE: rename local-run launcher to the long program name [useReq] *(launcher)*
+  Rename scripts/templatenodejs.sh to scripts/githubtemplatenodejs.sh (PRJ-002, CTN-003, CTN-012).; Delegate local execution through node src/githubtemplatenodejs/main.js (CTN-013) and add the CTN-015 long-name/short-name naming policy.; Revise skeleton bridge documentation under src/templatenodejs and the README launcher references.; Update TST-029 and TST-033 test contracts to the long-name launcher; rename-me.sh re-verified (CTN-014).; Update REQUIREMENTS.md, WORKFLOW.md runtime model, and regenerate REFERENCES.md.
+
 ## [0.1.0](https://github.com/Ogekuri/GitHub-Template-NodeJS/releases/tag/v0.1.0) - 2026-11-30
 ### ⛰️  Features
 - add TODO-chapter and no-line-wrap mandates, unwrap README [useReq] *(README)*
@@ -92,5 +97,7 @@
 # History
 
 - \[0.1.0\]: https://github.com/Ogekuri/GitHub-Template-NodeJS/releases/tag/v0.1.0
+- \[0.1.1\]: https://github.com/Ogekuri/GitHub-Template-NodeJS/releases/tag/v0.1.1
 
 [0.1.0]: https://github.com/Ogekuri/GitHub-Template-NodeJS/releases/tag/v0.1.0
+[0.1.1]: https://github.com/Ogekuri/GitHub-Template-NodeJS/compare/v0.1.0..v0.1.1
