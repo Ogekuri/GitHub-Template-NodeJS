@@ -1,6 +1,10 @@
 # Changelog
 
-## [0.1.1](https://github.com/Ogekuri/GitHub-Template-NodeJS/compare/v0.1.0..v0.1.1) - 2026-12-01
+## [0.1.2](https://github.com/Ogekuri/GitHub-Template-NodeJS/compare/v0.1.0..v0.1.2) - 2026-12-02
+### 🐛  Bug Fixes
+- resolve ShellCheck findings blocking pre-release-check [useReq] *(scripts)*
+  Remove unused SCRIPT_NAME from the local-run launcher (SC2034).; Disable SC2329 on pre-release-check functions dispatched via trap or run_check argv words, with documenting @warning Doxygen tags.; Drop unused final_status local declaration (SC2034).; Guard the rm -rf target with :? expansions so it can never resolve to the filesystem root (SC2115).; Restores TST-017/TST-018 behavior: npm test 81/81 pass and a full scripts/pre-release-check.sh run exits 0 leaving the tree clean.; Update WORKFLOW.md launcher external boundaries (basename no longer invoked).
+
 ### 🚜  Changes
 - BREAKING CHANGE: rename local-run launcher to the long program name [useReq] *(launcher)*
   Rename scripts/templatenodejs.sh to scripts/githubtemplatenodejs.sh (PRJ-002, CTN-003, CTN-012).; Delegate local execution through node src/githubtemplatenodejs/main.js (CTN-013) and add the CTN-015 long-name/short-name naming policy.; Revise skeleton bridge documentation under src/templatenodejs and the README launcher references.; Update TST-029 and TST-033 test contracts to the long-name launcher; rename-me.sh re-verified (CTN-014).; Update REQUIREMENTS.md, WORKFLOW.md runtime model, and regenerate REFERENCES.md.
@@ -97,7 +101,7 @@
 # History
 
 - \[0.1.0\]: https://github.com/Ogekuri/GitHub-Template-NodeJS/releases/tag/v0.1.0
-- \[0.1.1\]: https://github.com/Ogekuri/GitHub-Template-NodeJS/releases/tag/v0.1.1
+- \[0.1.2\]: https://github.com/Ogekuri/GitHub-Template-NodeJS/releases/tag/v0.1.2
 
 [0.1.0]: https://github.com/Ogekuri/GitHub-Template-NodeJS/releases/tag/v0.1.0
-[0.1.1]: https://github.com/Ogekuri/GitHub-Template-NodeJS/compare/v0.1.0..v0.1.1
+[0.1.2]: https://github.com/Ogekuri/GitHub-Template-NodeJS/compare/v0.1.0..v0.1.2
