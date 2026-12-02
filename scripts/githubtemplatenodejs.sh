@@ -35,12 +35,6 @@ FULL_PATH=$(readlink -f "$0")
 SCRIPT_PATH=$(dirname "$FULL_PATH")
 
 #/**
-# * @brief Extract filename component of resolved script path.
-# * @details Derived from FULL_PATH via `basename`. Available for diagnostics.
-# */
-SCRIPT_NAME=$(basename "$FULL_PATH")
-
-#/**
 # * @brief Extract base directory.
 # * @details Derived from SCRIPT_PATH via `dirname`. Used as BASE_DIR base.
 # */

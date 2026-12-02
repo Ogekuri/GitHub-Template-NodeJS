@@ -95,7 +95,10 @@ mkdir -p "${BUILD_OUT_DIR}"
 # *          mapped to conventional exit statuses so interruptions still
 # *          trigger the EXIT trap and full cleanup.
 # * @satisfies DES-034 DES-035 DES-038
+# * @warning Invoked indirectly by `trap on_exit EXIT`; ShellCheck cannot model
+# *          trap dispatch, so SC2329 is intentionally disabled.
 # */
+# shellcheck disable=SC2329
 on_exit() {
     local exit_code=$?
     trap - EXIT
@@ -160,7 +163,10 @@ run_check() {
 # * @return Status 0 when all validations pass; status 1 naming the failing
 # *         script otherwise.
 # * @satisfies DES-029
+# * @warning Invoked indirectly as a `run_check` argv word; ShellCheck cannot
+# *          see the reference, so SC2329 is intentionally disabled.
 # */
+# shellcheck disable=SC2329
 run_shell_syntax_checks() {
     local tracked_scripts script_file
     if ! tracked_scripts=$(git -C "${PROJECT_ROOT}" ls-files '*.sh'); then
@@ -199,7 +205,10 @@ run_shell_syntax_checks() {
 # *          a diagnostic naming the offending file.
 # * @return Status 0 when every file parses; status 1 otherwise.
 # * @satisfies DES-030
+# * @warning Invoked indirectly as a `run_check` argv word; ShellCheck cannot
+# *          see the reference, so SC2329 is intentionally disabled.
 # */
+# shellcheck disable=SC2329
 run_javascript_syntax_checks() {
     local tracked_scripts script_file
     if ! tracked_scripts=$(git -C "${PROJECT_ROOT}" ls-files '*.js'); then
@@ -231,10 +240,15 @@ run_javascript_syntax_checks() {
 # * @return Status 0 when cleanup and integrity verification succeed;
 # *         status 1 otherwise.
 # * @satisfies DES-034 DES-035 DES-036 DES-037
+# * @warning Invoked only from trap-dispatched `on_exit`; ShellCheck treats it
+# *          as unreachable, so SC2329 is intentionally disabled. The `rm -rf`
+# *          target carries `:?` guards so the expansion can never resolve to
+# *          the filesystem root.
 # */
+# shellcheck disable=SC2329
 cleanup_and_verify() {
     local cleanup_rc=0
-    local entry entry_path final_status
+    local entry entry_path
     if ! git -C "${PROJECT_ROOT}" -c core.quotepath=false status --porcelain --ignored > "${CURRENT_FILE}"; then
         echo "ERROR: unable to compute the repository status during cleanup." >&2
         return 1
@@ -250,7 +264,7 @@ cleanup_and_verify() {
         fi
         if [ -e "${PROJECT_ROOT}/${entry_path}" ] || [ -L "${PROJECT_ROOT}/${entry_path}" ]; then
             echo "==> [CLEANUP] removing generated path: ${entry_path}"
-            rm -rf -- "${PROJECT_ROOT}/${entry_path}" || cleanup_rc=1
+            rm -rf -- "${PROJECT_ROOT:?}/${entry_path:?}" || cleanup_rc=1
         fi
     done < "${CURRENT_FILE}"
     if ! git -C "${PROJECT_ROOT}" -c core.quotepath=false status --porcelain --ignored > "${FINAL_FILE}"; then

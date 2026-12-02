@@ -41,7 +41,7 @@ no explicit threads detected.
   root-resolution or tool failure).
 - Internal Call-Trace Tree: no internal functions under `src/` (linear
   top-level shell script; no function definitions).
-- External Boundaries: `readlink -f`, `dirname`, `basename`, `git
+- External Boundaries: `readlink -f`, `dirname`, `git
   rev-parse --show-toplevel`, `command -v`, `exec` process replacement,
   stderr diagnostics.
 
