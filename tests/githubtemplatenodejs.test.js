@@ -2173,9 +2173,15 @@ test("build script delegates prebuild cleanup before any build action", () => {
 /**
  * @brief Copy the build-relevant project tree into a sandbox.
  * @details Copies `scripts/`, `src/`, packaging metadata, lock, README,
- *          LICENSE, and `.gitignore` into `target`, then initializes a
- *          git repository and stages every copied path so
- *          `git ls-files`-driven checks enumerate them.
+ *          LICENSE, `.gitignore`, and `eslint.config.js` into `target`,
+ *          then initializes a git repository and stages every copied
+ *          path so `git ls-files`-driven checks enumerate them.
+ *          `eslint.config.js` ships the repository's self-contained
+ *          flat configuration (syntax-gate only, no plugin imports)
+ *          required by the sandboxed `cli-usereq static-check`
+ *          pre-flight phase (DES-085): without it the eslint scan fails
+ *          and the phase aborts the sandboxed run like any failing
+ *          static check (DES-027).
  * @param {string} target Sandbox repository root (existing directory).
  * @return {undefined}
  */
@@ -2191,6 +2197,7 @@ function copyProjectSkeleton(target) {
         "README.md",
         "LICENSE",
         ".gitignore",
+        "eslint.config.js",
     ]) {
         fs.copyFileSync(path.join(PROJECT_ROOT, name), path.join(target, name));
     }
@@ -2202,7 +2209,9 @@ function copyProjectSkeleton(target) {
  * @brief Copy the project skeleton plus a minimal dummy test suite.
  * @details Replacement `tests/` payload for pre-release-check sandboxes:
  *          the inner `npm test` phase executes only the dummy module,
- *          preventing suite recursion.
+ *          preventing suite recursion; the copied `eslint.config.js`
+ *          keeps the sandboxed `cli-usereq static-check` phase
+ *          executable (DES-085).
  * @param {string} target Sandbox repository root (existing directory).
  * @return {undefined}
  */
@@ -2263,10 +2272,14 @@ test("build script double run is clean and idempotent", () => {
 
 test("pre release check passes and leaves clean tree", () => {
     /**
-     * @brief TST-017 (DES-026..DES-038): full verification run.
+     * @brief TST-017 (DES-026..DES-038, DES-085, DES-086): full
+     *        verification run.
      * @details expected_output = the sandboxed
      *          `scripts/pre-release-check.sh` exits 0 reporting the success
-     *          summary, and the sandbox `git status --porcelain --ignored`
+     *          summary with every phase passing, including the
+     *          source-static-check phase enabled by the copied
+     *          `eslint.config.js`, and the sandbox
+     *          `git status --porcelain --ignored`
      *          equals the pre-execution baseline after the trap-based
      *          cleanup; expected_exception = none.
      */

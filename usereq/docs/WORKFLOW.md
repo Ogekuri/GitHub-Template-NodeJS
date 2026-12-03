@@ -14,8 +14,8 @@ paths only; no line numbers. Process IDs are stable.
 | `PROC:build-tooling` | process | none (user shell) | Release-packaging wrapper validating the toolchain, restoring the clean startup state via `scripts/clean.sh`, pruning stale `dist/` tarballs, and delegating the package build | `scripts/build.sh` (bash top-level execution) | `scripts/build.sh` |
 | `PROC:clean-tooling` | process | `PROC:build-tooling` (delegated) or user shell | Repository cleanup wrapper removing execution-generated dependency trees, coverage outputs, build intermediates, and coverage data files while preserving `dist/` | `scripts/clean.sh` (bash top-level execution) | `scripts/clean.sh` |
 | `PROC:npm-pack-build` | process | `PROC:build-tooling` | Transient npm child process packaging `package.json` plus the declared files into the `dist/` package tarball | npm CLI argv: `pack --pack-destination <DIST_DIR>` | `scripts/build.sh` |
-| `PROC:release-check` | process | none (user shell) | Release-readiness verifier running fail-fast checks (shell syntax, JavaScript syntax, npm test suite, out-of-tree build, artifact validation) with trap-based baseline-guarded cleanup and integrity verification | `scripts/pre-release-check.sh` (bash top-level execution) | `scripts/pre-release-check.sh` |
-| `PROC:npm-check-runtime` | process | `PROC:release-check` | Transient npm/node children executing the `node --check` syntax phase, the `npm test` suite, the out-of-tree `npm pack` build, and the artifact validator | npm/node CLI argv: `node --check <file>`, `npm test`, `npm pack --pack-destination <TMP>`, `bash <validator> <TMP>` | `scripts/pre-release-check.sh` |
+| `PROC:release-check` | process | none (user shell) | Release-readiness verifier running fail-fast checks (shell syntax, JavaScript syntax, npm test suite, source static check, out-of-tree build, artifact validation) with trap-based baseline-guarded cleanup and integrity verification | `scripts/pre-release-check.sh` (bash top-level execution) | `scripts/pre-release-check.sh` |
+| `PROC:npm-check-runtime` | process | `PROC:release-check` | Transient npm/node/cli-usereq children executing the `node --check` syntax phase, the `npm test` suite, the `cli-usereq static-check` phase, the out-of-tree `npm pack` build, and the artifact validator | npm/node/cli-usereq CLI argv: `node --check <file>`, `npm test`, `cli-usereq static-check --prj-base <PROJECT ROOT>`, `npm pack --pack-destination <TMP>`, `bash <validator> <TMP>` | `scripts/pre-release-check.sh` |
 | `PROC:rename-tooling` | process | none (user shell) or test-suite child | One-shot template instantiation: substitutes the template identity strings across pruned-tree text file contents, renames every file/directory carrying them, verifies the residual-free state, and removes itself on success | `scripts/rename-me.sh` (bash top-level execution) | `scripts/rename-me.sh` |
 
 Threads: `PROC:main` — no explicit threads detected (single-threaded
@@ -328,7 +328,8 @@ no explicit threads detected.
 
 - Entrypoint(s): bash interpreter executing `scripts/pre-release-check.sh`
   top-level statements; `run_check(...)`, `run_shell_syntax_checks(...)`,
-  `run_javascript_syntax_checks(...)`, `cleanup_and_verify(...)`, and
+  `run_javascript_syntax_checks(...)`, `run_static_source_check(...)`,
+  `cleanup_and_verify(...)`, and
   `on_exit(...)` shell functions.
 - Lifecycle/trigger: starts on user invocation; resolves the repository
   root, validates `git`, `node`, and `npm`, allocates a run-scoped
@@ -337,7 +338,9 @@ no explicit threads detected.
   phases: shell-script-syntax (`bash -n` per tracked script plus
   ShellCheck when installed), javascript-syntax-check (`node --check` per
   tracked JavaScript source/test), unit-test-suite (`npm test`),
-  full-out-of-tree-build (`npm pack --pack-destination <TMP>`), and
+  source-static-check (`cli-usereq static-check --prj-base <PROJECT ROOT>`
+  with stdout silenced, failing when the executable is unavailable on
+  `PATH`), full-out-of-tree-build (`npm pack --pack-destination <TMP>`), and
   release-artifact-validation (Bash validator verifying readable package
   tarballs); the EXIT trap removes exactly the run-generated paths, warns
   non-zero when cleanup fails without masking the original outcome,
@@ -347,12 +350,14 @@ no explicit threads detected.
   functions of the script itself only, listed above).
 - External Boundaries: `mktemp -d`, `git status/ls-files`, `bash -n`,
   ShellCheck (optional), `node --check` children, `npm test` child,
+  `cli-usereq static-check` child,
   `npm pack` child, `tar -tzf` (validator), `cmp`/`diff`, trap-based
   process termination handling.
 
 ### PROC:npm-check-runtime
 
-- Entrypoint(s): npm/node CLI argv `node --check <file>`, `npm test`,
+- Entrypoint(s): npm/node/cli-usereq CLI argv `node --check <file>`,
+  `npm test`, `cli-usereq static-check --prj-base <PROJECT ROOT>`,
   `npm pack --pack-destination <TMP>`, and the Bash artifact validator
   script generated inside the temporary work area.
 - Lifecycle/trigger: children started by `PROC:release-check` phases;
@@ -402,6 +407,6 @@ no explicit threads detected.
 | 7 | `PROC:main` -> terminal | stdout/stderr writes | Console streams | Help text, three-row version report, ANSI-colored notifications, configuration JSON/trees, `Error:` diagnostics | `src/githubtemplatenodejs/management.js`, `src/githubtemplatenodejs/version_check.js`, `src/githubtemplatenodejs/config.js`, `src/githubtemplatenodejs/config_render.js` |
 | 8 | `PROC:build-tooling` -> `PROC:clean-tooling` | `bash` child invocation | OS process (bash) | Cleanup argv `bash <scripts-dir>/clean.sh`; exit status enforced | `scripts/build.sh` |
 | 9 | `PROC:build-tooling` -> `PROC:npm-pack-build` | `npm pack` child invocation | OS process (npm CLI) | Argv `npm pack --pack-destination <DIST_DIR>`; tarball written to `dist/` | `scripts/build.sh` |
-| 10 | `PROC:release-check` -> `PROC:npm-check-runtime` | `node --check`, `npm test`, `npm pack`, and validator `bash` child invocations, fail-fast guarded | OS processes (node/npm/bash) | Phase argv; child exit statuses gate the next phase | `scripts/pre-release-check.sh` (`run_check`, `run_javascript_syntax_checks`, phase invocations) |
+| 10 | `PROC:release-check` -> `PROC:npm-check-runtime` | `node --check`, `npm test`, `cli-usereq static-check`, `npm pack`, and validator `bash` child invocations, fail-fast guarded | OS processes (node/npm/bash/cli-usereq) | Phase argv; child exit statuses gate the next phase | `scripts/pre-release-check.sh` (`run_check`, `run_static_source_check`, `run_javascript_syntax_checks`, phase invocations) |
 | 11 | `PROC:main` internal renderer -> schema API | CommonJS `require` of the config module (public `section()` API, DES-058) | In-process module boundary | `SectionSpec`/`ParamSpec` frozen descriptors | `src/githubtemplatenodejs/config_render.js` -> `src/githubtemplatenodejs/config.js` |
 | 12 | `PROC:main` internal check -> color registry | CommonJS `require` of the colors module | In-process module boundary | `notificationColors()` ANSI SGR prefixes parsed from the embedded JSON | `src/githubtemplatenodejs/version_check.js`, `src/githubtemplatenodejs/config_render.js` -> `src/githubtemplatenodejs/colors.js` |

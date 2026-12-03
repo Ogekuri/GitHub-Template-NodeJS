@@ -94,13 +94,13 @@ and never mutate state on rejected operations (REQ-023).
 
 ## Definitions
 
-### mod `const fs = require("fs")` (L21-75)
+### mod `const fs = require("fs")` (L21-101)
 
-### mod `const os = require("os")` (L22-75)
+### mod `const os = require("os")` (L22-101)
 - @brief Global configuration directory segments relative to `$HOME`.
 - @details Mirrors the version-check cache isolation policy (CTN-008).
 
-### mod `const path = require("path")` (L23-75)
+### mod `const path = require("path")` (L23-101)
 - @brief Global configuration directory segments relative to `$HOME`.
 - @details Mirrors the version-check cache isolation policy (CTN-008).
 - const `const CONFIG_DIR_SEGMENTS = [".config", "githubtemplatenodejs"]` (L29)
@@ -127,10 +127,9 @@ convention); no project-local configuration layer exists.
 - const `const DISABLE_VERSION_CHECK_DEFAULT_VALUE = "no"` (L68)
   - @brief Schema default keeping the automatic online check enabled.
   - @satisfies REQ-042
-
-### fn `function paramSpec(token, typeLabel, description, defaultValue, enumValues)` (L86-101)
-- @brief Immutable schema descriptor of one configuration parameter.
-- @details `token` equals the CLI path token byte for byte (REQ-022);
+- fn `function paramSpec(token, typeLabel, description, defaultValue, enumValues)` (L86-101)
+  - @brief Immutable schema descriptor of one configuration parameter.
+  - @details `token` equals the CLI path token byte for byte (REQ-022);
 drives parsing, validation, defaults, display, and
 documentation (DES-010). Instances are frozen after creation.
 @property {string} token Canonical CLI path token of the parameter.
@@ -142,7 +141,7 @@ headings.
 (REQ-018).
 @property {string[]} enumValues Ordered allowed values for Selection
 parameters.
-- @satisfies DES-010
+  - @satisfies DES-010
 
 ### fn `function sectionSpec(token, description, params)` (L115-136)
 - @brief Immutable schema descriptor of one fixed-schema section.
@@ -509,9 +508,9 @@ Complexity: O(file size).
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
 |---|---|---|---|---|
-|`fs`|mod||21-75||
-|`os`|mod||22-75||
-|`path`|mod||23-75||
+|`fs`|mod||21-101||
+|`os`|mod||22-101||
+|`path`|mod||23-101||
 |`path.CONFIG_DIR_SEGMENTS`|const||29||
 |`path.CONFIG_FILE_NAME`|const||36||
 |`path.VERSION_CHECK_SECTION_TOKEN`|const||43||
@@ -519,7 +518,7 @@ Complexity: O(file size).
 |`path.DISABLE_VERSION_CHECK_ENUM`|const||56||
 |`path.DISABLE_VERSION_CHECK_ENABLED_VALUE`|const||62||
 |`path.DISABLE_VERSION_CHECK_DEFAULT_VALUE`|const||68||
-|`paramSpec`|fn||86-101|function paramSpec(token, typeLabel, description, default...|
+|`path.paramSpec`|fn||86-101|function paramSpec(token, typeLabel, description, default...|
 |`sectionSpec`|fn||115-136|function sectionSpec(token, description, params)|
 |`SCHEMA`|const||148||
 |`SECTIONS_BY_TOKEN`|const||172||
@@ -571,10 +570,10 @@ and single-line row separators (DES-053..DES-056).
 
 ## Definitions
 
-### mod `const config = require("./config")` (L17-62)
+### mod `const config = require("./config")` (L17-84)
 - @brief Ancestor continuation segment: vertical bar plus three spaces.
 
-### mod `const colors = require("./colors")` (L18-62)
+### mod `const colors = require("./colors")` (L18-84)
 - @brief Ancestor continuation segment: vertical bar plus three spaces.
 - const `const PREFIX_CONTINUE = "\u2502   "` (L23)
   - @brief Ancestor continuation segment: vertical bar plus three spaces.
@@ -591,26 +590,25 @@ path) in `--print` mode.
 - const `const ROOT_HEADING_INFO = (` (L51)
   - @brief Display heading of the virtual root in `--info` mode.
   - @satisfies REQ-020
-
-### fn `function configNode(token, canonicalPath, kind, heading, details, children)` (L75-84)
-- @brief Typed tree node of one real configuration element.
-- @details `kind` distinguishes section/dictionary branches from
+- fn `function configNode(token, canonicalPath, kind, heading, details, children)` (L75-84)
+  - @brief Typed tree node of one real configuration element.
+  - @details `kind` distinguishes section/dictionary branches from
 parameters; `children` holds only real configuration nodes
 while metadata and tables live in `details` as logical text
 lines (never rendered with structural edge markers).
 Complexity: O(1) per node.
-- @param {string} token Canonical schema/CLI token, byte-exact (REQ-022).
-- @param {string|null} canonicalPath Full canonical path; null for the
+  - @param {string} token Canonical schema/CLI token, byte-exact (REQ-022).
+  - @param {string|null} canonicalPath Full canonical path; null for the
 virtual display root.
-- @param {string} kind Node kind: `virtual-root`, `section`, or
+  - @param {string} kind Node kind: `virtual-root`, `section`, or
 `parameter`.
-- @param {string} heading Fully formatted heading line (no tree prefix).
-- @param {string[]} [details] Attached detail logical lines, in display
+  - @param {string} heading Fully formatted heading line (no tree prefix).
+  - @param {string[]} [details] Attached detail logical lines, in display
 order.
-- @param {Array} [children] Ordered real child nodes.
-- @return {Object} ConfigNode record with fields `token`,
+  - @param {Array} [children] Ordered real child nodes.
+  - @return {Object} ConfigNode record with fields `token`,
 `canonicalPath`, `kind`, `heading`, `details`, `children`.
-- @satisfies DES-012
+  - @satisfies DES-012
 
 ### fn `function displayWidth(text)` (L95-105)
 - @brief Measure the terminal display width of a string.
@@ -828,15 +826,15 @@ exit 1 (REQ-023). Complexity: O(file size + schema).
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
 |---|---|---|---|---|
-|`config`|mod||17-62||
-|`colors`|mod||18-62||
+|`config`|mod||17-84||
+|`colors`|mod||18-84||
 |`colors.PREFIX_CONTINUE`|const||23||
 |`colors.PREFIX_INDENT`|const||28||
 |`colors.EDGE_BRANCH`|const||33||
 |`colors.EDGE_LAST`|const||38||
 |`colors.ROOT_HEADING_PRINT`|const||45||
 |`colors.ROOT_HEADING_INFO`|const||51||
-|`configNode`|fn||75-84|function configNode(token, canonicalPath, kind, heading, ...|
+|`colors.configNode`|fn||75-84|function configNode(token, canonicalPath, kind, heading, ...|
 |`displayWidth`|fn||95-105|function displayWidth(text)|
 |`isCombiningCodePoint`|fn||114-120|function isCombiningCodePoint(codePoint)|
 |`isWideCodePoint`|fn||129-152|function isWideCodePoint(codePoint)|
@@ -871,18 +869,18 @@ the process boundary.
 
 ## Definitions
 
-### mod `const path = require("path")` (L11-56)
+### mod `const path = require("path")` (L11-108)
 
-### mod `const config = require("./config")` (L12-56)
+### mod `const config = require("./config")` (L12-108)
 
-### mod `const configRender = require("./config_render")` (L13-56)
+### mod `const configRender = require("./config_render")` (L13-108)
 
-### mod `const management = require("./management")` (L14-56)
+### mod `const management = require("./management")` (L14-108)
 - @brief Installed package version (single version source).
 - @details Read once from the packaging metadata `package.json` at the repository/package root (two directory levels above this module); the same constant feeds the CLI usage line (A-01), the version report (REQ-002), and the availability comparison (REQ-012). Resolution works identically inside the repository and inside an installed `node_modules` package because npm always ships `package.json` at the package root.
 - @satisfies A-01 DES-001
 
-### mod `const versionCheck = require("./version_check")` (L15-56)
+### mod `const versionCheck = require("./version_check")` (L15-108)
 - @brief Installed package version (single version source).
 - @details Read once from the packaging metadata `package.json` at the repository/package root (two directory levels above this module); the same constant feeds the CLI usage line (A-01), the version report (REQ-002), and the availability comparison (REQ-012). Resolution works identically inside the repository and inside an installed `node_modules` package because npm always ships `package.json` at the package root.
 - @satisfies A-01 DES-001
@@ -896,10 +894,9 @@ the version report (REQ-002), and the availability comparison
 and inside an installed `node_modules` package because npm
 always ships `package.json` at the package root.
   - @satisfies A-01 DES-001
-
-### fn `async function main(argv)` (L67-108)
-- @brief Execute the gated version check, then dispatch commands.
-- @details Dispatch order: `--help` or no arguments -> help screen;
+- fn `async function main(argv)` (L67-108)
+  - @brief Execute the gated version check, then dispatch commands.
+  - @details Dispatch order: `--help` or no arguments -> help screen;
 `--ver` / `--version` -> aligned three-row version report
 fetching npm and GitHub with the gate bypassed (REQ-002,
 REQ-027..REQ-031); then `--upgrade`, optionally with the
@@ -923,13 +920,13 @@ branches (REQ-016..REQ-021). The `--develop` / `--dev`
 dispatch no upgrade on their own and fall back to the help
 screen. Complexity:
 O(args + network) network-bound.
-- @param {string[]} [argv] CLI arguments excluding the program name;
+  - @param {string[]} [argv] CLI arguments excluding the program name;
 undefined resolves to `process.argv.slice(2)`.
-- @return {Promise<number>} Process exit code: 0 on handled dispatch, or
+  - @return {Promise<number>} Process exit code: 0 on handled dispatch, or
 the return code of the spawned `npm` subprocess for
 `--upgrade` / `--uninstall`, or 1 for configuration CLI
 failures (REQ-023).
-- @satisfies REQ-001 REQ-002 REQ-007 REQ-016 REQ-017 REQ-018 REQ-019
+  - @satisfies REQ-001 REQ-002 REQ-007 REQ-016 REQ-017 REQ-018 REQ-019
 REQ-020 REQ-021 REQ-027 REQ-028 REQ-029 REQ-030 REQ-031
 REQ-032 REQ-033 REQ-034 REQ-035 REQ-036 REQ-037 REQ-038
 REQ-042 REQ-043 REQ-044 REQ-045 REQ-048 A-06 PRJ-006
@@ -937,13 +934,13 @@ REQ-042 REQ-043 REQ-044 REQ-045 REQ-048 A-06 PRJ-006
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
 |---|---|---|---|---|
-|`path`|mod||11-56||
-|`config`|mod||12-56||
-|`configRender`|mod||13-56||
-|`management`|mod||14-56||
-|`versionCheck`|mod||15-56||
+|`path`|mod||11-108||
+|`config`|mod||12-108||
+|`configRender`|mod||13-108||
+|`management`|mod||14-108||
+|`versionCheck`|mod||15-108||
 |`versionCheck.VERSION`|const||28||
-|`main`|fn||67-108|async function main(argv)|
+|`versionCheck.main`|fn||67-108|async function main(argv)|
 
 
 ---
@@ -1198,73 +1195,78 @@ best effort and never aborts dispatch (REQ-046).
 
 ## Definitions
 
-### mod `const fs = require("fs")` (L17-28)
+### mod `const fs = require("fs")` (L17-129)
 
-### mod `const https = require("https")` (L18-28)
+### mod `const https = require("https")` (L18-129)
 
-### mod `const os = require("os")` (L19-28)
+### mod `const os = require("os")` (L19-129)
 
-### mod `const path = require("path")` (L20-28)
+### mod `const path = require("path")` (L20-129)
+- @brief npm registry JSON API endpoint returning the latest published version metadata (REQ-009, REQ-028).
+- @details Payload shape: the version manifest of the latest published release, carrying the latest version at the top-level `version` field (`{"name": ..., "version": "x.y.z", ...}`); hardcoded constant, not configurable (CTN-008).
+- @satisfies REQ-009 REQ-028
 
-### mod `const colors = require("./colors")` (L21-28)
-
-- const `const NPM_JSON_ENDPOINT = "https://registry.npmjs.org/githubtemplatenodejs/latest";` (L32)
-- @brief npm registry JSON API endpoint returning the latest published
+### mod `const colors = require("./colors")` (L21-129)
+- @brief npm registry JSON API endpoint returning the latest published version metadata (REQ-009, REQ-028).
+- @details Payload shape: the version manifest of the latest published release, carrying the latest version at the top-level `version` field (`{"name": ..., "version": "x.y.z", ...}`); hardcoded constant, not configurable (CTN-008).
+- @satisfies REQ-009 REQ-028
+- const `const NPM_JSON_ENDPOINT = "https://registry.npmjs.org/githubtemplatenodejs/latest"` (L32)
+  - @brief npm registry JSON API endpoint returning the latest published
 version metadata (REQ-009, REQ-028).
-- @details Payload shape: the version manifest of the latest published
+  - @details Payload shape: the version manifest of the latest published
 release, carrying the latest version at the top-level
 `version` field (`{"name": ..., "version": "x.y.z", ...}`);
 hardcoded constant, not configurable (CTN-008).
-- @satisfies REQ-009 REQ-028
+  - @satisfies REQ-009 REQ-028
 - const `const GITHUB_RELEASES_ENDPOINT = (` (L41)
-- @brief GitHub API endpoint returning the latest release metadata.
-- @details Source of the report `Latest @ GitHub` row (REQ-029) and of
+  - @brief GitHub API endpoint returning the latest release metadata.
+  - @details Source of the report `Latest @ GitHub` row (REQ-029) and of
 the `--upgrade --develop` download source (REQ-032);
 hardcoded constant, not configurable (CTN-008).
-- @satisfies REQ-029
-- const `const HTTP_TIMEOUT_SECONDS = 2;` (L50)
-- @brief HTTPS request timeout in seconds, hardcoded (CTN-006).
-- @satisfies CTN-006
-- const `const IDLE_DELAY_SUCCESS_SECONDS = 3600;` (L56)
-- @brief Idle-delay in seconds after every successful check (CTN-007).
-- @satisfies CTN-007 REQ-011 REQ-013
-- const `const IDLE_DELAY_FAILURE_SECONDS = 86400;` (L62)
-- @brief Idle-delay in seconds after any failed check (CTN-007).
-- @satisfies CTN-007 REQ-011 REQ-015
+  - @satisfies REQ-029
+- const `const HTTP_TIMEOUT_SECONDS = 2` (L50)
+  - @brief HTTPS request timeout in seconds, hardcoded (CTN-006).
+  - @satisfies CTN-006
+- const `const IDLE_DELAY_SUCCESS_SECONDS = 3600` (L56)
+  - @brief Idle-delay in seconds after every successful check (CTN-007).
+  - @satisfies CTN-007 REQ-011 REQ-013
+- const `const IDLE_DELAY_FAILURE_SECONDS = 86400` (L62)
+  - @brief Idle-delay in seconds after any failed check (CTN-007).
+  - @satisfies CTN-007 REQ-011 REQ-015
 - const `const CACHE_RELATIVE_SEGMENTS = [` (L68)
-- @brief Cache file location segments relative to `$HOME` (DES-007).
-- @satisfies DES-007 CTN-008
-- const `const ANSI_RESET = "\u001b[0m";` (L81)
-- @brief ANSI SGR reset suffix closing colored notifications.
-- @details Notification prefix colors come from the hardcoded embedded
+  - @brief Cache file location segments relative to `$HOME` (DES-007).
+  - @satisfies DES-007 CTN-008
+- const `const ANSI_RESET = "\u001b[0m"` (L81)
+  - @brief ANSI SGR reset suffix closing colored notifications.
+  - @details Notification prefix colors come from the hardcoded embedded
 color JSON (`colors.notificationColors`, REQ-026); only the
 reset suffix stays local.
-- @satisfies REQ-026 DES-008
-- const `const REPORT_LABEL_INSTALLED = "Current Installed";` (L87)
-- @brief Report row label for the installed version (REQ-027).
-- @satisfies REQ-027
-- const `const REPORT_LABEL_NPM = "Latest @ npm";` (L93)
-- @brief Report row label for the npm registry latest version (REQ-027).
-- @satisfies REQ-027 REQ-028
-- const `const REPORT_LABEL_GITHUB = "Latest @ GitHub";` (L99)
-- @brief Report row label for the GitHub latest release version (REQ-027).
-- @satisfies REQ-027 REQ-029
-- const `const REPORT_LABEL_WIDTH = REPORT_LABEL_INSTALLED.length;` (L107)
-- @brief Label pad width keeping report version columns aligned (REQ-027).
-- @details Equals the length of the longest label
+  - @satisfies REQ-026 DES-008
+- const `const REPORT_LABEL_INSTALLED = "Current Installed"` (L87)
+  - @brief Report row label for the installed version (REQ-027).
+  - @satisfies REQ-027
+- const `const REPORT_LABEL_NPM = "Latest @ npm"` (L93)
+  - @brief Report row label for the npm registry latest version (REQ-027).
+  - @satisfies REQ-027 REQ-028
+- const `const REPORT_LABEL_GITHUB = "Latest @ GitHub"` (L99)
+  - @brief Report row label for the GitHub latest release version (REQ-027).
+  - @satisfies REQ-027 REQ-029
+- const `const REPORT_LABEL_WIDTH = REPORT_LABEL_INSTALLED.length` (L107)
+  - @brief Label pad width keeping report version columns aligned (REQ-027).
+  - @details Equals the length of the longest label
 `Current Installed` (17 characters).
-- @satisfies REQ-027
-- const `const REPORT_UNKNOWN = "unknown";` (L114)
-- @brief Placeholder replacing the version of a failed report source
+  - @satisfies REQ-027
+- const `const REPORT_UNKNOWN = "unknown"` (L114)
+  - @brief Placeholder replacing the version of a failed report source
 before the reason suffix is appended (REQ-030).
-- @satisfies REQ-030
-### fn `function cachePath()` (L124-129)
-- @brief Resolve the absolute cache file path from `$HOME`.
-- @details Prefers the `HOME` environment variable (CTN-008); falls back
+  - @satisfies REQ-030
+- fn `function cachePath()` (L124-129)
+  - @brief Resolve the absolute cache file path from `$HOME`.
+  - @details Prefers the `HOME` environment variable (CTN-008); falls back
 to `os.homedir()` when unset. Does not create directories.
 Complexity: O(1).
-- @return {string} Absolute cache file path.
-- @satisfies DES-007 CTN-008
+  - @return {string} Absolute cache file path.
+  - @satisfies DES-007 CTN-008
 
 ### fn `function readCache(cacheFile)` (L140-149)
 - @brief Load the idle-time cache JSON document.
@@ -1472,24 +1474,24 @@ REQ-045 REQ-046
 ## Symbol Index
 |Symbol|Kind|Vis|Lines|Sig|
 |---|---|---|---|---|
-|`fs`|mod||17-28||
-|`https`|mod||18-28||
-|`os`|mod||19-28||
-|`path`|mod||20-28||
-|`colors`|mod||21-28||
-|`NPM_JSON_ENDPOINT`|const||32||
-|`GITHUB_RELEASES_ENDPOINT`|const||41||
-|`HTTP_TIMEOUT_SECONDS`|const||50||
-|`IDLE_DELAY_SUCCESS_SECONDS`|const||56||
-|`IDLE_DELAY_FAILURE_SECONDS`|const||62||
-|`CACHE_RELATIVE_SEGMENTS`|const||68||
-|`ANSI_RESET`|const||81||
-|`REPORT_LABEL_INSTALLED`|const||87||
-|`REPORT_LABEL_NPM`|const||93||
-|`REPORT_LABEL_GITHUB`|const||99||
-|`REPORT_LABEL_WIDTH`|const||107||
-|`REPORT_UNKNOWN`|const||114||
-|`cachePath`|fn||124-129|function cachePath()|
+|`fs`|mod||17-129||
+|`https`|mod||18-129||
+|`os`|mod||19-129||
+|`path`|mod||20-129||
+|`colors`|mod||21-129||
+|`colors.NPM_JSON_ENDPOINT`|const||32||
+|`colors.GITHUB_RELEASES_ENDPOINT`|const||41||
+|`colors.HTTP_TIMEOUT_SECONDS`|const||50||
+|`colors.IDLE_DELAY_SUCCESS_SECONDS`|const||56||
+|`colors.IDLE_DELAY_FAILURE_SECONDS`|const||62||
+|`colors.CACHE_RELATIVE_SEGMENTS`|const||68||
+|`colors.ANSI_RESET`|const||81||
+|`colors.REPORT_LABEL_INSTALLED`|const||87||
+|`colors.REPORT_LABEL_NPM`|const||93||
+|`colors.REPORT_LABEL_GITHUB`|const||99||
+|`colors.REPORT_LABEL_WIDTH`|const||107||
+|`colors.REPORT_UNKNOWN`|const||114||
+|`colors.cachePath`|fn||124-129|function cachePath()|
 |`readCache`|fn||140-149|function readCache(cacheFile)|
 |`humanTimestamp`|fn||158-161|function humanTimestamp(epochSeconds)|
 |`writeCache`|fn||182-197|function writeCache(cacheFile, checkEpoch, idleDelaySeconds)|

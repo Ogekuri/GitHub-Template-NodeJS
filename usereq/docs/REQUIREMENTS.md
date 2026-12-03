@@ -216,6 +216,8 @@ Assumptions (non-normative; reversible interpretations of unspecified details):
 - **DES-082**: MUST NOT hard-wrap README.md paragraph, list-item, or blockquote text across physical lines; each such text block MUST occupy exactly one physical line.
 - **DES-083**: MUST confine README.md line breaks to structural boundaries: headings, blank separators, list items, table rows, fenced code lines, blockquote markers, and discrete HTML elements.
 - **DES-084**: MUST NOT restrict the text, colors, or fonts of table content cells.
+- **DES-085**: MUST run a source static-check pre-flight phase after the unit-test-suite phase and before every build verification phase, executing `cli-usereq static-check --prj-base <PROJECT BASE> >/dev/null` with `<PROJECT BASE>` equal to the repository root.
+- **DES-086**: MUST treat `cli-usereq` absent from `PATH` as a failed static-check phase, terminating non-zero with a diagnostic naming it.
 
 ### 3.2 Functions
 - **REQ-001**: MUST print the verbatim English help screen (template below) when invoked with `--help` or with no arguments.
@@ -314,7 +316,7 @@ Options:
 - **TST-014**: MUST verify REQ-032, REQ-033, REQ-034, REQ-036, REQ-038, and REQ-048 by asserting the exact develop argv variants for both `--develop` and `--dev` aliases on Linux, the warning and matching manual command on non-Linux, and no upgrade dispatch for `--develop`, `--dev`, or `--force` alone.
 - **TST-015**: MUST verify DES-016, DES-017, and DES-018 by parsing `.github/workflows/release-npm.yml` and asserting the OIDC publish job with `id-token: write` runs only for `master` tags while the release job runs for every tag.
 - **TST-016**: MUST verify DES-021, DES-022, DES-023, DES-024, DES-025, and DES-052 by executing `./scripts/build.sh` twice; pass iff both runs exit 0, both start from the identical cleaned startup state, `dist/` holds exactly one package tarball, and stale artifacts do not accumulate.
-- **TST-017**: MUST verify DES-026 through DES-038 by executing `./scripts/pre-release-check.sh`; pass iff exit code is 0 and `git status --porcelain --ignored` equals the pre-execution baseline.
+- **TST-017**: MUST verify DES-026 through DES-038, DES-085, and DES-086 by executing `./scripts/pre-release-check.sh`; pass iff exit code is 0 and `git status --porcelain --ignored` equals the pre-execution baseline.
 - **TST-018**: MUST verify DES-027, DES-034, and DES-035 in an isolated repository copy with an injected failing tool; pass iff exit code is non-zero, the diagnostic names the failed phase, and no generated artifacts remain.
 - **TST-019**: MUST verify DES-040 with `git check-ignore -v --no-index`; pass iff `dist/` stays traversable so any versionable file under it can be selectively re-included through the `!dist/` and `!dist/**/*` rules.
 - **TST-020**: MUST verify DES-041 by parsing `.github/workflows/release-npm.yml` and asserting every `runs-on` value equals `ubuntu-24.04` and no `ubuntu-latest` label remains.

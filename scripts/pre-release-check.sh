@@ -10,7 +10,8 @@
 # *          toolchain validation, tracked shell-script syntax validation
 # *          (`bash -n`, plus ShellCheck when installed), JavaScript syntax
 # *          checking of tracked sources and test files (`node --check`),
-# *          the full Node.js test suite (`npm test`), a complete build
+# *          the full Node.js test suite (`npm test`), a pre-build source
+# *          static-check via the external `cli-usereq` CLI, a complete build
 # *          into an out-of-tree temporary directory, and structural
 # *          validation of the produced release artifacts. A trap-based
 # *          cleanup removes every execution-generated path (untracked and
@@ -24,7 +25,8 @@
 # * @post On success the repository is exactly as clean as before the run and
 # *       no build artifact remains; on failure the exit status is non-zero.
 # * @satisfies PRJ-008 DES-026 DES-027 DES-028 DES-029 DES-030 DES-031 DES-032
-# *            DES-033 DES-034 DES-035 DES-036 DES-037 DES-038 CTN-011
+# *            DES-033 DES-034 DES-035 DES-036 DES-037 DES-038 DES-085 DES-086
+# *            CTN-011
 # */
 
 #/**
@@ -227,6 +229,31 @@ run_javascript_syntax_checks() {
 }
 
 #/**
+# * @brief Run the source static-check pre-flight phase.
+# * @details Requires the external `cli-usereq` executable on `PATH` and
+# *          executes `cli-usereq static-check --prj-base <PROJECT ROOT>`
+# *          with stdout redirected to `/dev/null` so verbose tool output
+# *          is suppressed; stderr propagates unchanged so tool diagnostics
+# *          remain visible. A missing executable fails the phase with a
+# *          diagnostic naming `cli-usereq`; a non-zero tool exit status
+# *          fails the phase, and `run_check` then aborts the whole run
+# *          while the EXIT trap performs the baseline-guarded cleanup.
+# * @return Status 0 when the static check passes; status 1 when
+# *         `cli-usereq` is unavailable on `PATH` or reports findings.
+# * @satisfies DES-085 DES-086 DES-027
+# * @warning Invoked indirectly as a `run_check` argv word; ShellCheck cannot
+# *          see the reference, so SC2329 is intentionally disabled.
+# */
+# shellcheck disable=SC2329
+run_static_source_check() {
+    if ! command -v cli-usereq > /dev/null 2>&1; then
+        echo "ERROR: Required tool not found: cli-usereq" >&2
+        return 1
+    fi
+    cli-usereq static-check --prj-base "${PROJECT_ROOT}" > /dev/null
+}
+
+#/**
 # * @brief Remove every execution-generated path, then verify integrity.
 # * @details Snapshots the current `git status --porcelain --ignored`
 # *          output and removes exactly the untracked (`??`) and ignored
@@ -351,6 +378,16 @@ run_check "javascript-syntax-check" run_javascript_syntax_checks
 # * @satisfies DES-031
 # */
 run_check "unit-test-suite" npm test
+
+#/**
+# * @brief Run the source static-check pre-flight phase.
+# * @details External `cli-usereq` static analysis of the tracked sources,
+# *          executed after the unit-test-suite phase and before every
+# *          build verification phase; stdout is silenced and any failure,
+# *          including a missing `cli-usereq` executable, aborts the run.
+# * @satisfies DES-085 DES-086 DES-027
+# */
+run_check "source-static-check" run_static_source_check
 
 #/**
 # * @brief Run the complete out-of-tree build phase.
