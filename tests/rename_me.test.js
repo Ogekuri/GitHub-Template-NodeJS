@@ -1,9 +1,10 @@
 "use strict";
 /**
  * @file rename_me.test.js
- * @brief HDT unit suite (Generator mode) covering TST-033 and TST-034 for
- *        the one-shot template instantiation script `scripts/rename-me.sh`
- *        (PRJ-010, DES-061..DES-069).
+ * @brief HDT unit suite (Generator mode) covering TST-033, TST-034, and
+ *        TST-038 for the one-shot template instantiation script
+ *        `scripts/rename-me.sh` (PRJ-010, DES-061..DES-069,
+ *        DES-087..DES-090).
  * @details HDT static-analysis artifact (section 7.1):
  *          - UUTs and levels: L1 = scripts/rename-me.sh executed
  *            end-to-end as one script-level unit (bash orchestration of
@@ -79,6 +80,12 @@ const RENAMED_REPOSITORY = "Nova-Probe-Repo";
 const RENAMED_PUBLISHNAME = "novaprobe-npm";
 const RENAMED_AUTHOR = "Mario Rossi";
 const RENAMED_OWNER = "TestOwner";
+
+/**
+ * @brief Exact DES-090 change-request text printed by the script's final
+ *        removal instruction; asserted byte-wise inside stdout (TST-038).
+ */
+const CHANGE_REQUEST_TEXT = "/req-change Remove scripts/rename-me.sh, its requirements (PRJ-010, CTN-014, DES-061, DES-062, DES-063, DES-064, DES-065, DES-066, DES-067, DES-068, DES-069, DES-087, DES-088, DES-089, DES-090), and its correlated tests (TST-033, TST-034, TST-038).";
 
 /**
  * @brief Complete rename parameter vector (TST-033): all seven parameters.
@@ -238,17 +245,24 @@ function isTextContent(content) {
  * @param {string} copyRoot Sandbox copy root to scan.
  * @param {string[]} [sources] Source strings that must be absent;
  *        defaults to the full SRS mapping.
+ * @param {string[]} [excludedFiles] Absolute paths excluded from the
+ *        scan; the retained rename script keeps its substitution table,
+ *        so the copied script is excluded (DES-069, DES-088).
  * @return {undefined}
  * @throws {AssertionError} On any surviving source-string occurrence.
  */
-function assertNoSourceStrings(copyRoot, sources) {
+function assertNoSourceStrings(copyRoot, sources, excludedFiles) {
     const effectiveSources = sources === undefined ? SOURCE_STRINGS : sources;
+    const effectiveExclusions = excludedFiles === undefined ? [] : excludedFiles;
     const encodedSources = effectiveSources.map(
         (source) => Buffer.from(source, "utf8"),
     );
     const walk = (current) => {
         for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
             const entryPath = path.join(current, entry.name);
+            if (effectiveExclusions.includes(entryPath)) {
+                continue;
+            }
             for (const source of effectiveSources) {
                 assert.ok(
                     !entry.name.includes(source),
@@ -278,14 +292,18 @@ function assertNoSourceStrings(copyRoot, sources) {
 
 test("rename me complete rename removes all source strings", () => {
     /**
-     * @brief TST-033/TST-034 happy path: full seven-parameter rename.
+     * @brief TST-033/TST-034/TST-038 happy path: full seven-parameter
+     *        rename.
      * @details expected_output = exit status 0 with captured diagnostics
-     *          on failure, self-removal of the copied script (DES-069),
+     *          on failure, retention of the copied script on disk
+     *          (DES-088), one VERIFIED evidence line per source string
+     *          (DES-087), the exact DES-090 change-request text inside
+     *          stdout plus the DES-089 change-request instruction,
      *          the TST-034 residual-free contract over names and text
-     *          contents, and the positive instantiation of the new
-     *          identity across the long-name launcher
-     *          `scripts/<program>.sh` (CTN-013, CTN-015), the package,
-     *          and the skeleton directories (DES-066);
+     *          contents outside the retained script, and the positive
+     *          instantiation of the new identity across the long-name
+     *          launcher `scripts/<program>.sh` (CTN-013, CTN-015), the
+     *          package, and the skeleton directories (DES-066);
      *          expected_exception = none.
      * @note Isolation: the copy lives under `temp/` (git-ignored); the
      *       tracked tree is never mutated.
@@ -298,16 +316,33 @@ test("rename me complete rename removes all source strings", () => {
             path.join(copyRoot, "scripts", "rename-me.sh"),
             COMPLETE_RENAME_PARAMETERS,
         );
+        const copiedScriptPath = path.join(copyRoot, "scripts", "rename-me.sh");
         assert.strictEqual(result.status, 0, (
             "expected exit 0; stdout=" + JSON.stringify(result.stdout)
             + " stderr=" + JSON.stringify(result.stderr)
         ));
         assert.strictEqual(
-            fs.existsSync(path.join(copyRoot, "scripts", "rename-me.sh")),
-            false,
-            "the rename script must remove itself after full success (DES-069)",
+            fs.existsSync(copiedScriptPath),
+            true,
+            "the rename script must stay on disk after full success (DES-088)",
         );
-        assertNoSourceStrings(copyRoot);
+        for (const source of SOURCE_STRINGS) {
+            assert.ok(
+                result.stdout.includes(
+                    "VERIFIED: " + source + " not present in the project.",
+                ),
+                "missing VERIFIED evidence line for source: " + source,
+            );
+        }
+        assert.ok(
+            result.stdout.includes("ACTION REQUIRED"),
+            "the final message must instruct the change-request removal (DES-089)",
+        );
+        assert.ok(
+            result.stdout.includes(CHANGE_REQUEST_TEXT),
+            "the final message must carry the exact DES-090 change-request text",
+        );
+        assertNoSourceStrings(copyRoot, undefined, [copiedScriptPath]);
         assert.strictEqual(
             fs.existsSync(path.join(copyRoot, "src", RENAMED_PROGRAM, "main.js")),
             true,
@@ -329,7 +364,8 @@ test("rename me optional parameters default preserves author and owner", () => {
     /**
      * @brief DES-063 boundary: omitted optional parameters keep sources.
      * @details expected_output = exit status 0, absence of the
-     *          mandatory-source strings across names and text contents,
+     *          mandatory-source strings across names and text contents
+     *          outside the retained rename script (DES-069, DES-088),
      *          and byte-presence of `Francesco Rolando` and `Ogekuri`
      *          inside the copied `package.json` (omission preserves both
      *          source strings); expected_exception = none.
@@ -349,7 +385,11 @@ test("rename me optional parameters default preserves author and owner", () => {
             "expected exit 0; stdout=" + JSON.stringify(result.stdout)
             + " stderr=" + JSON.stringify(result.stderr)
         ));
-        assertNoSourceStrings(copyRoot, mandatorySources);
+        assertNoSourceStrings(
+            copyRoot,
+            mandatorySources,
+            [path.join(copyRoot, "scripts", "rename-me.sh")],
+        );
         const packageBytes = fs.readFileSync(
             path.join(copyRoot, "package.json"),
         );

@@ -16,7 +16,7 @@ paths only; no line numbers. Process IDs are stable.
 | `PROC:npm-pack-build` | process | `PROC:build-tooling` | Transient npm child process packaging `package.json` plus the declared files into the `dist/` package tarball | npm CLI argv: `pack --pack-destination <DIST_DIR>` | `scripts/build.sh` |
 | `PROC:release-check` | process | none (user shell) | Release-readiness verifier running fail-fast checks (shell syntax, JavaScript syntax, npm test suite, source static check, out-of-tree build, artifact validation) with trap-based baseline-guarded cleanup and integrity verification | `scripts/pre-release-check.sh` (bash top-level execution) | `scripts/pre-release-check.sh` |
 | `PROC:npm-check-runtime` | process | `PROC:release-check` | Transient npm/node/cli-usereq children executing the `node --check` syntax phase, the `npm test` suite, the `cli-usereq static-check` phase, the out-of-tree `npm pack` build, and the artifact validator | npm/node/cli-usereq CLI argv: `node --check <file>`, `npm test`, `cli-usereq static-check --prj-base <PROJECT ROOT>`, `npm pack --pack-destination <TMP>`, `bash <validator> <TMP>` | `scripts/pre-release-check.sh` |
-| `PROC:rename-tooling` | process | none (user shell) or test-suite child | One-shot template instantiation: substitutes the template identity strings across pruned-tree text file contents, renames every file/directory carrying them, verifies the residual-free state, and removes itself on success | `scripts/rename-me.sh` (bash top-level execution) | `scripts/rename-me.sh` |
+| `PROC:rename-tooling` | process | none (user shell) or test-suite child | One-shot template instantiation: substitutes the template identity strings across pruned-tree text file contents, renames every file/directory carrying them, verifies the residual-free state outside the retained script, prints per-string verification evidence, and prints the change-request removal instruction while keeping itself on disk | `scripts/rename-me.sh` (bash top-level execution) | `scripts/rename-me.sh` |
 
 Threads: `PROC:main` — no explicit threads detected (single-threaded
 Node.js event loop; subprocesses are synchronous `spawnSync` calls, not
@@ -376,7 +376,9 @@ no explicit threads detected.
   `escape_pattern(...)`, `escape_replacement(...)`, `add_rule(...)`,
   `apply_publishname_prepass(...)`, `is_text_file(...)`,
   `find_template_files(...)`, `substitute_contents(...)`,
-  `rename_paths(...)`, and `verify_residuals(...)` shell functions.
+  `rename_paths(...)`, `verify_residuals(...)`,
+  `print_residual_evidence(...)`, and `print_removal_instruction(...)`
+  shell functions.
 - Lifecycle/trigger: starts on parameterized invocation (five mandatory
   parameters, two optional defaulting to the template identity); parses
   and validates parameters before any mutation, builds the ordered
@@ -385,8 +387,12 @@ no explicit threads detected.
   publish-action pre-pass over the release workflow, substitutes every
   pruned-tree text file in place, renames every file/directory carrying
   an active source string deepest-first, verifies no active source string
-  survives in any processed content, filename, or path, and removes
-  itself on full success; on any failure exits non-zero with a stderr
+  survives in any processed content, filename, or path outside the
+  retained script, prints one VERIFIED evidence line per active source
+  string, prints the final instruction telling the user to remove the
+  script through the `/req-change` slash command or the `req-change`
+  skill together with the exact change-request text, and keeps itself on
+  disk on every outcome; on any failure exits non-zero with a stderr
   diagnostic and keeps itself on disk.
 - Internal Call-Trace Tree: no internal functions under `src/` (shell
   functions of the script itself only, listed above).

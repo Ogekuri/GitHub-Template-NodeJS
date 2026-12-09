@@ -24,10 +24,13 @@
 # *          file and directory whose name carries an active source
 # *          string, deepest-first (DES-066), verifies that no active
 # *          source string survives in any processed content, filename, or
-# *          path (DES-069), and finally removes itself so the renamed
-# *          tree no longer contains any template source string. On any
-# *          failure the script terminates non-zero with a diagnostic on
-# *          stderr and keeps itself on disk (DES-068).
+# *          path outside this retained script (DES-069), prints one
+# *          per-string VERIFIED evidence line (DES-087), and prints the
+# *          final removal instruction carrying the exact `/req-change`
+# *          change-request text (DES-088, DES-089, DES-090); this script
+# *          never removes itself. On any failure the script terminates
+# *          non-zero with a diagnostic on stderr and keeps itself on disk
+# *          (DES-068).
 # * @note The publish-action pre-pass substitutes program-name occurrences
 # *       inside `.github/workflows/release-npm.yml` with `--publishname`
 # *       before the global `program` substitution (DES-067, A-15); the
@@ -42,11 +45,13 @@
 # * @pre GNU userland with bash, find, grep, sed, mv, rm, mktemp; the
 # *      invocation directory is irrelevant.
 # * @post On success the copy carries the new identity everywhere and
-# *       this script no longer exists; on failure the exit status is
-# *       non-zero, a diagnostic is printed on stderr, and this script is
-# *       preserved unchanged.
+# *       this script stays on disk having printed the per-string evidence
+# *       lines and the removal instruction (DES-087..DES-090); on failure
+# *       the exit status is non-zero, a diagnostic is printed on stderr,
+# *       and this script is preserved unchanged (DES-068, DES-088).
 # * @satisfies PRJ-010 DES-061 DES-062 DES-063 DES-064 DES-065 DES-066
-# *            DES-067 DES-068 DES-069 CTN-014
+# *            DES-067 DES-068 DES-069 DES-087 DES-088 DES-089 DES-090
+# *            CTN-014
 # */
 
 set -Eeuo pipefail
@@ -60,6 +65,18 @@ set -Eeuo pipefail
 # */
 PROGRAM_SOURCE="githubtemplatenodejs"
 PUBLISH_WORKFLOW=".github/workflows/release-npm.yml"
+
+#/**
+# * @brief Exact change-request text printed by the final removal message.
+# * @details Single-line literal (DES-090) instructing the user to run the
+# *          `/req-change` slash command (or the `req-change` skill) to
+# *          remove this script, its requirements, and its correlated
+# *          tests after a successful rename (DES-089); the literal
+# *          carries no active template source string, so it stays stable
+# *          across instantiations.
+# * @satisfies DES-089 DES-090
+# */
+CHANGE_REQUEST_TEXT="/req-change Remove scripts/rename-me.sh, its requirements (PRJ-010, CTN-014, DES-061, DES-062, DES-063, DES-064, DES-065, DES-066, DES-067, DES-068, DES-069, DES-087, DES-088, DES-089, DES-090), and its correlated tests (TST-033, TST-034, TST-038)."
 
 #/**
 # * @brief Print the parameter usage block on stdout.
@@ -88,9 +105,9 @@ Optional parameters:
   --author       Replaces "Francesco Rolando" (default: keep).
   --owner        Replaces "Ogekuri" (default: keep).
 
-Exit status: 0 on success (this script removes itself); non-zero with a
-stderr diagnostic on any usage, substitution, rename, or verification
-failure (this script is kept).
+Exit status: 0 on success (this script stays on disk; remove it via the
+printed change request); non-zero with a stderr diagnostic on any usage,
+substitution, rename, or verification failure (this script is kept).
 EOF
 }
 
@@ -312,11 +329,11 @@ rename_paths() {
 # *          source (binary archives stay excluded by the text filter,
 # *          TST-034) and every file/directory basename; the running
 # *          script itself is excluded from the content scan because it
-# *          still carries the substitution table and is removed only
-# *          after this verification succeeds (DES-069).
+# *          retains the substitution table and stays on disk after every
+# *          outcome (DES-069, DES-088).
 # * @return {int} 0 when the tree is residual-free; 1 with one stderr
 # *          diagnostic per residual otherwise (DES-068).
-# * @satisfies DES-069 DES-068
+# * @satisfies DES-069 DES-068 DES-088
 # */
 verify_residuals() {
     local residual=0
@@ -356,6 +373,41 @@ verify_residuals() {
         return 1
     fi
     return 0
+}
+
+#/**
+# * @brief Print one residual-verification evidence line per active source.
+# * @details Invoked only after `verify_residuals` returned 0, so every
+# *          line reports a source proven absent from all scanned text
+# *          contents, filenames, and paths outside this retained script
+# *          (DES-069); output order equals the DES-065 rule order.
+# * @return {none} Prints one stdout evidence line per active source
+# *          shaped `VERIFIED: <source> not present in the project.`;
+# *          returns 0.
+# * @satisfies DES-087
+# */
+print_residual_evidence() {
+    local source
+    for source in "${ACTIVE_SOURCES[@]}"; do
+        echo "VERIFIED: ${source} not present in the project."
+    done
+}
+
+#/**
+# * @brief Print the final removal instruction after full success.
+# * @details Informs the user that this script keeps itself on disk
+# *          (DES-088) and must be removed through the `/req-change`
+# *          slash command or the `req-change` skill (DES-089), then
+# *          prints the exact change-request text of DES-090.
+# * @return {none} Prints the instruction block on stdout; returns 0.
+# * @satisfies DES-088 DES-089 DES-090
+# */
+print_removal_instruction() {
+    echo "SUCCESS: residual verification completed; every template source string is absent from the project."
+    echo "ACTION REQUIRED: remove scripts/rename-me.sh via a change request"
+    echo "(slash-command /req-change or skill req-change); this script does not remove itself."
+    echo "Run this exact change request:"
+    echo "${CHANGE_REQUEST_TEXT}"
 }
 
 #/**
@@ -512,13 +564,16 @@ add_rule "Francesco Rolando" "${AUTHOR_VALUE}"
 add_rule "Ogekuri" "${OWNER_VALUE}"
 
 #/**
-# * @brief Execute the rename phases and finalize (DES-067..DES-069).
+# * @brief Execute the rename phases and finalize
+# *        (DES-067..DES-069, DES-087..DES-090).
 # * @details Order: publish-action pre-pass (DES-067), content
 # *          substitution (DES-064/DES-065), deepest-first path renames
-# *          (DES-066), residual verification (DES-069), self-removal
-# *          (DES-069). Any failure exits non-zero with a stderr
+# *          (DES-066), residual verification (DES-069), per-string
+# *          evidence lines (DES-087), removal instruction (DES-088,
+# *          DES-089, DES-090). The script stays on disk on every
+# *          outcome (DES-088). Any failure exits non-zero with a stderr
 # *          diagnostic and keeps the script on disk (DES-068).
-# * @satisfies DES-067 DES-068 DES-069
+# * @satisfies DES-067 DES-068 DES-069 DES-087 DES-088 DES-089 DES-090
 # */
 apply_publishname_prepass
 substitute_contents
@@ -527,9 +582,7 @@ if ! verify_residuals; then
     echo "ERROR: Residual template strings detected; the rename is incomplete and this script is kept." >&2
     exit 1
 fi
-if ! rm -- "${FULL_PATH}"; then
-    echo "ERROR: Unable to remove the rename script itself: ${FULL_PATH}" >&2
-    exit 1
-fi
-echo "==> [RENAME] template renamed successfully; ${SCRIPT_RELATIVE_PATH} removed itself."
+print_residual_evidence
+print_removal_instruction
+echo "==> [RENAME] template renamed successfully; remove ${SCRIPT_RELATIVE_PATH} via the printed change request."
 exit 0

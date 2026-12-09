@@ -16,7 +16,7 @@ This document MUST follow these authoring rules (LLM-first, normative SRS):
   - Do NOT add YAML front matter or in-document revision history; use git history / CHANGELOG.md for change tracking.
 
 ### 1.2 Project Scope
-Project `githubtemplatenodejs`: a Node.js CLI application published on npm (`https://www.npmjs.com/package/githubtemplatenodejs`) and distributed as a global npm tool via `npm install -g githubtemplatenodejs` or executed on-the-fly via `npx githubtemplatenodejs`; the global installation deploys the program under the long name `githubtemplatenodejs` and the short name `templatenodejs` (DES-003); `git+https://github.com/Ogekuri/GitHub-Template-NodeJS.git#develop` remains the optional development source (develop branch) of the `--upgrade --develop` / `--upgrade --dev` variants; the repository doubles as the GitHub template `Ogekuri/GitHub-Template-NodeJS` ("GitHub template for NodeJS app", author Francesco Rolando); `scripts/rename-me.sh` instantiates a copied template into a renamed project across file contents, filenames, and paths.
+Project `githubtemplatenodejs`: a Node.js CLI application published on npm (`https://www.npmjs.com/package/githubtemplatenodejs`) and distributed as a global npm tool via `npm install -g githubtemplatenodejs` or executed on-the-fly via `npx githubtemplatenodejs`; the global installation deploys the program under the long name `githubtemplatenodejs` and the short name `templatenodejs` (DES-003); `git+https://github.com/Ogekuri/GitHub-Template-NodeJS.git#develop` remains the optional development source (develop branch) of the `--upgrade --develop` / `--upgrade --dev` variants; the repository doubles as the GitHub template `Ogekuri/GitHub-Template-NodeJS` ("GitHub template for NodeJS app", author Francesco Rolando); `scripts/rename-me.sh` instantiates a copied template into a renamed project across file contents, filenames, and paths, prints per-string residual-verification evidence, keeps itself on disk, and prints the exact `/req-change` change request the user must run to remove it.
 
 Interface: text-only CLI in English; no GUI functionality is requested. Functional areas: management commands (`--help`, `--ver`, `--version`, `--upgrade`, `--uninstall`, with the `--develop` (alias `--dev`) source modifier of `--upgrade`) independent from core logic; automatic online new-version check against the npm registry throttled by an idle-time JSON cache; `--ver` dual-source report covering npm and GitHub; colored console notifications. Configurability: version-check parameters (endpoint, timeout, and idle-delays) remain hardcoded constants and stay unexposed (CTN-008); the automatic online check itself is switchable through the schema parameter `version_check:disable-version-check` (REQ-042..REQ-045); the cache location derives from the `$HOME` environment variable; notification colors are hardcoded in the embedded internal color JSON of the dedicated module `colors.js` (REQ-040); a JSON configuration CLI (`--get`, `--set`, `--unset`, `--print`, `--info`, `--print-raw`) persists schema state at `$HOME/.config/githubtemplatenodejs/config.json`, holding only parameter values that differ from their schema defaults (REQ-049..REQ-053). No application project-local configuration layer exists. Performance constraints: HTTPS timeout of 2 seconds; cache gating avoids redundant network calls.
 
@@ -200,7 +200,7 @@ Assumptions (non-normative; reversible interpretations of unspecified details):
 - **DES-066**: MUST rename every file and directory whose name contains an active source string, applying the same mapping deepest-first.
 - **DES-067**: MUST substitute program-name occurrences inside `.github/workflows/release-npm.yml` with `publishname` before the global `program` substitution (A-15).
 - **DES-068**: MUST terminate non-zero with a diagnostic when any substitution, rename, or residual verification step fails.
-- **DES-069**: MUST verify after renaming that no active source string remains in any processed content, filename, or path, and MUST remove `scripts/rename-me.sh` only after full success.
+- **DES-069**: MUST verify after renaming that no active source string remains in any processed content, filename, or path, excluding the retained script `scripts/rename-me.sh` itself.
 - **DES-070**: MUST maintain `.galias.conf` as the tracked galias project configuration declaring the `master`, `develop`, and `work` branches, `build_script` `scripts/build.sh`, and `pre_release_check` `scripts/pre-release-check.sh`.
 - **DES-071**: MUST keep `.galias.conf` `ver_rules` matching only the tracked version-bearing files `README.md`, `scripts/**/*.sh`, `package.json`, and `package-lock.json` through semver-capturing regular expressions.
 - **DES-072**: MUST keep every version occurrence captured by `.galias.conf` `ver_rules` equal to the `package.json` `version` field, the single canonical project version.
@@ -218,6 +218,14 @@ Assumptions (non-normative; reversible interpretations of unspecified details):
 - **DES-084**: MUST NOT restrict the text, colors, or fonts of table content cells.
 - **DES-085**: MUST run a source static-check pre-flight phase after the unit-test-suite phase and before every build verification phase, executing `cli-usereq static-check --prj-base <PROJECT BASE> >/dev/null` with `<PROJECT BASE>` equal to the repository root.
 - **DES-086**: MUST treat `cli-usereq` absent from `PATH` as a failed static-check phase, terminating non-zero with a diagnostic naming it.
+- **DES-087**: MUST print after successful verification one stdout evidence line per active source string shaped `VERIFIED: <source> not present in the project.`
+- **DES-088**: MUST keep the script file `scripts/rename-me.sh` present on disk after every execution outcome.
+- **DES-089**: MUST print after successful verification a final message instructing the user to remove `scripts/rename-me.sh` via the `/req-change` slash command or the `req-change` skill.
+- **DES-090**: MUST print inside that final message the exact single-line change-request text defined below.
+
+```
+/req-change Remove scripts/rename-me.sh, its requirements (PRJ-010, CTN-014, DES-061, DES-062, DES-063, DES-064, DES-065, DES-066, DES-067, DES-068, DES-069, DES-087, DES-088, DES-089, DES-090), and its correlated tests (TST-033, TST-034, TST-038).
+```
 
 ### 3.2 Functions
 - **REQ-001**: MUST print the verbatim English help screen (template below) when invoked with `--help` or with no arguments.
@@ -333,7 +341,8 @@ Options:
 - **TST-031**: MUST verify DES-003 by parsing `package.json`: `bin` declares exactly the `githubtemplatenodejs` and `templatenodejs` entries, both resolving to `src/githubtemplatenodejs/main.js`.
 - **TST-032**: MUST verify DES-059 and DES-060 by parsing `README.md`: upgrade rows match the mandated argv and no schema-empty or configurable-color claims remain.
 - **TST-033**: MUST verify `scripts/rename-me.sh` by copying the template working tree into `temp/`, executing the copied script with all seven parameters, and asserting exit status 0.
-- **TST-034**: MUST pass TST-033 iff no source string remains in any copied text-file content, filename, or path (binary archives excluded from content scanning).
+- **TST-034**: MUST pass TST-033 iff no source string remains in any copied text-file content, filename, or path outside the retained script `scripts/rename-me.sh` (binary archives excluded from content scanning).
 - **TST-035**: MUST verify DES-071 and DES-072 by parsing `.galias.conf`, applying every `ver_rules` pattern to the tracked files, and asserting each captured version equals the `package.json` version.
 - **TST-036**: MUST verify DES-073 through DES-083 by parsing README.md: pass iff every level-1 chapter opens with its TODO block matching the mandated placement and content and no paragraph, list-item, or blockquote text block spans multiple physical lines.
 - **TST-037**: MUST verify REQ-049 through REQ-055 in an isolated `$HOME`: setting a non-default value persists exactly that parameter, setting a default value or unsetting removes persisted parameters and deletes the emptied file, an absent file reads as defaults, bootstrap creates no file, and absent-file `--print-raw` exits 1.
+- **TST-038**: MUST extend TST-033 by asserting the copied script stays present, one `VERIFIED` evidence line prints per active source string, and stdout contains the exact DES-090 change-request text.
