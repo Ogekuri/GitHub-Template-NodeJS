@@ -1,11 +1,23 @@
 # Changelog
 
-## [0.1.3](https://github.com/Ogekuri/GitHub-Template-NodeJS/compare/v0.1.0..v0.1.3) - 2026-12-03
+## [0.1.4](https://github.com/Ogekuri/GitHub-Template-NodeJS/compare/v0.1.0..v0.1.4) - 2026-12-09
 ### 🐛  Bug Fixes
 - resolve ShellCheck findings blocking pre-release-check [useReq] *(scripts)*
   Remove unused SCRIPT_NAME from the local-run launcher (SC2034).; Disable SC2329 on pre-release-check functions dispatched via trap or run_check argv words, with documenting @warning Doxygen tags.; Drop unused final_status local declaration (SC2034).; Guard the rm -rf target with :? expansions so it can never resolve to the filesystem root (SC2115).; Restores TST-017/TST-018 behavior: npm test 81/81 pass and a full scripts/pre-release-check.sh run exits 0 leaving the tree clean.; Update WORKFLOW.md launcher external boundaries (basename no longer invoked).
 
 ### 🚜  Changes
+- keep rename script and print removal change request [useReq] *(rename-me)*
+  The one-shot template instantiation script no longer removes itself
+  (DES-069, DES-088): after a residual-free verification it prints one
+  VERIFIED evidence line per active source string (DES-087) and the final
+  instruction to remove scripts/rename-me.sh via the /req-change slash
+  command or the req-change skill, embedding the exact change-request text
+  covering the script, its requirements, and its correlated tests
+  (DES-089, DES-090). Requirements: DES-069 and TST-034 updated to exclude
+  the retained script from the residual-free contract; DES-087..DES-090
+  and TST-038 added. Tests: rename_me.test.js asserts retention, evidence
+  lines, and the exact change-request text (TST-038); WORKFLOW.md and
+  REFERENCES.md regenerated accordingly.
 - add cli-usereq static-check pre-flight phase [useReq] *(pre-release-check)*
   Add a source-static-check phase running 'cli-usereq static-check --prj-base <PROJECT ROOT> >/dev/null' after the unit-test-suite phase and before the build verifications; the phase fails non-zero when cli-usereq is unavailable on PATH.
   SRS: add DES-085 and DES-086, extend TST-017 coverage. Tests: ship eslint.config.js into pre-release sandboxes so the sandboxed static check passes; npm test 81/81. Docs: WORKFLOW.md runtime model and REFERENCES.md refreshed.
@@ -104,7 +116,7 @@
 # History
 
 - \[0.1.0\]: https://github.com/Ogekuri/GitHub-Template-NodeJS/releases/tag/v0.1.0
-- \[0.1.3\]: https://github.com/Ogekuri/GitHub-Template-NodeJS/releases/tag/v0.1.3
+- \[0.1.4\]: https://github.com/Ogekuri/GitHub-Template-NodeJS/releases/tag/v0.1.4
 
 [0.1.0]: https://github.com/Ogekuri/GitHub-Template-NodeJS/releases/tag/v0.1.0
-[0.1.3]: https://github.com/Ogekuri/GitHub-Template-NodeJS/compare/v0.1.0..v0.1.3
+[0.1.4]: https://github.com/Ogekuri/GitHub-Template-NodeJS/compare/v0.1.0..v0.1.4
